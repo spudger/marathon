@@ -1,13 +1,10 @@
 # Case
 
-The 3D-printed case for Marathon, modeled in CadQuery around the board. The design is
-[spec 027](../planning/specs/027-CASE-CONCEPT.md).
+The 3D-printed case for Marathon, modeled in CadQuery around the board. Use the [bill of materials](../bom/) for the screen, membranes, and fasteners.
 
 ![The board in its case](renders/angle-front.png)
 
-**Status:** first concept, not printed yet. Several parts it fits around are not in hand (the
-silicone pads, the speakers, the mute switch, the LCD panel, and the Alps switches), so their sizes
-are assumptions; the spec's "Provisional figures" lists each one and what replaces it.
+This assembly has been modeled but has yet to be printed. The screen dimensions come from the Surenoo drawing. The membrane dimensions come from a [Game Boy Color repair model](https://github.com/esp-cpp/esp-box-emu/tree/22b6844cb7fe8ea441ccc317a30a3a7ff74ba199). Check the actual silicone travel, speaker depth, mute actuator, and cell against the first assembly.
 
 ## What's here
 
@@ -20,8 +17,7 @@ are assumptions; the spec's "Provisional figures" lists each one and what replac
 | `stl/` | One STL per printed part, standing in its print orientation |
 | `renders/` | The assembled case from the front and back, an exploded view, a section, and a 1280 x 640 social preview |
 
-The case is 164.2 x 79.2 x 18.5 mm: two shells that clamp the board, split at the board's back. The
-first version, 20.4 mm thick, is tagged `case-concept-1`.
+The shells measure 165.4 × 80.4 × 19.0 mm together, excluding the protruding buttons. The four corner screws clamp the PCB at the split between shells.
 
 ## Build and render
 
@@ -50,7 +46,7 @@ spec. It takes about a minute and a half.
 
 ## Print
 
-PETG or PLA, 0.4 mm nozzle, 0.2 mm layers, no supports. The STLs already stand the right way up.
+Quote these as separate nylon parts made by selective laser sintering (SLS). PCBWay lists a 1 mm minimum wall. The shell joint and button openings have 0.4 mm nominal clearance per side. Confirm the fit allowance with the service for the chosen finish. [PCBWay SLS process](https://www.pcbway.com/rapid-prototyping/3D-Printing/3D-Printing-SLS.html)
 
 | STL | Print | Color |
 |---|---|---|
@@ -62,27 +58,16 @@ PETG or PLA, 0.4 mm nozzle, 0.2 mm layers, no supports. The STLs already stand t
 | `cap-power.stl` | 1 | red |
 | `shoulder.stl` | 2 | red |
 
-## Hardware
+## Hardware and assembly at home
 
-- Four M2 x 12 mm socket head screws (DIN 912).
-- Four M2 x 3 mm heat-set inserts.
-- A 0.5 mm clear acrylic or polycarbonate lens, 71.6 x 55.4 mm with 1.9 mm corners.
-- 1 mm closed-cell foam tape for the gasket around the screen, thin double-sided tape for the lens,
-  and Kapton tape.
-- The two silicone pads and the two 15 mm speakers in `bom/README.md`.
+The [purchasing list](../bom/) gives quantities and part numbers. The lens is a separate clear sheet, 71.2 × 55.0 × 0.5 mm with 1.7 mm corner radii. The [cutting outline](lens.dxf) uses millimeters. The 71.8 × 55.6 mm pocket in the front shell allows 0.3 mm per edge.
 
-## Assembly
+1. Install the four M2 inserts in the front shell. Dry-fit both shells around the bare board. Check the USB plug, mute actuator, speakers, battery plug, and wire bends before applying adhesive.
+2. Check the board's power rails before soldering the Pi. Before the first charge, verify charge voltage and current with a battery simulator that can absorb charge current. Use the specified resistors to check the temperature input and its open- and short-circuit behavior. See the [power checks](../planning/specs/011-POWER-DESIGN.md#finish-condition).
+3. Secure the Pi on its four 5 mm spacers. Solder the header through both boards. Trim its front ends to about 0.3 mm, inspect and insulate the joints with polyimide tape, and check that the Pi boots. The screen covers these joints once fitted.
+4. Check pin 1 and solder the display flex while the joint is accessible. The flex exits the right short edge of the panel and folds underneath it toward the solder pads. Keep a smooth bend. Rest the panel frame on four 8 × 2.5 mm insulating strips near its corners. Their installed height, including adhesive, is 1.0 mm. Check clearance over the taped header and screw heads.
+5. Solder the mute switch and speaker leads. Test the display and sound with the board accessible. Dry-fit the lens, gasket, caps, and membranes. Use one GBC D-pad membrane for each cluster. Place them over the locating posts, and check that each button presses and releases freely.
+6. Tape the lens into its pocket. Place nominal 1 mm compressible foam around the glass, outside the window. The modeled gap is 0.6 mm. Seat the speakers facing the grilles and secure the cell after confirming its wiring and ratings.
+7. Fit the board into the front shell USB-C first. Route the wires clear of the buttons and screw bosses. Fit the back with four M2 × 12 mm screws. With the case closed, test the screen, speakers, buttons, and ports again.
 
-1. On the board, trim the Pi header's pins on the front, under the LCD, to about 0.3 mm, and cover
-   them with Kapton tape. The LCD sits on them.
-2. Press the inserts into the front shell's four bosses, from the open side.
-3. With the front shell face down: tape the lens into its pocket, then lay the gasket on the lens's
-   border, outside the window. Make the gasket about twice the gap between the lens and the panel's
-   glass; that is 1 mm with the panel on the trimmed pins, a 0.55 mm gap.
-4. Drop the caps into their holes and the shoulder buttons into their slots, then lay the silicone
-   pads over the D-pad and ABXY caps.
-5. Glue the speakers into their rings, facing the grilles.
-6. Lower the board in face down, USB-C first into its notch.
-7. Fit the back shell and drive the four screws.
-
-The microSD card and the Pi's ports are reached with the back shell off.
+Remove the back shell to reach the microSD card and Pi ports.

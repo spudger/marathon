@@ -1,6 +1,6 @@
 # Fit the bare display and Game Boy Color membranes
 
-- **Status:** approved
+- **Status:** built
 - **Issue:** spudger/marathon#33
 - **PRs:** none yet
 - **Draft:** none
@@ -41,39 +41,41 @@ Check the display's pin-one end after folding. Check for hidden shell or button 
 
 ## Status
 
-- [ ] Board and routes
-- [ ] Mechanical fit
-- [ ] BOM and assembly records
+- [x] Board and routes
+- [x] Mechanical fit
+- [x] BOM and assembly records
 
 ### Task 1: Board and routes
 
 Prerequisites: inspect page four of the Surenoo drawing and confirm the folded contact orientation before assigning pin one.
 
-- [ ] **Write the failing tests** in `tools/render/tests/test_board.py` for opposite contact centers at 16 mm in both clusters and the LCD landing along a short edge.
-- [ ] **Red run:** `python3 -m unittest discover -s tools/render/tests -p test_board.py`. The current control spacing is 24 mm. The current LCD pads run along the long edge.
-- [ ] **Implement** the matched screen landing and contact placements, update board annotations, and reconnect moved copper with the existing net assignments. Communicate the final J2 pose and drawing transform to the mechanical unit.
-- [ ] **Green run and proof:** run the board tests and the KiCad DRC with schematic parity. Expect no disconnections or new violations.
-- [ ] Commit the verified layout with the related source files.
+- [x] **Write the failing tests** in `tools/render/tests/test_board.py` for opposite contact centers at 16 mm in both clusters and the LCD landing along a short edge.
+- [x] **Red run:** `python3 -m unittest discover -s tools/render/tests -p test_board.py`. The current control spacing is 24 mm. The current LCD pads run along the long edge.
+- [x] **Implement** the matched screen landing and contact placements, update board annotations, and reconnect moved copper with the existing net assignments. Communicate the final J2 pose and drawing transform to the mechanical unit.
+- [x] **Green run and proof:** run the board tests and the KiCad DRC with schematic parity. Expect no disconnections or new violations.
+- [x] Commit the verified layout with the related source files.
 
 ### Task 2: Mechanical fit
 
 Prerequisites: use final control centers (37.5, 54.5) and (157, 53). Coordinate the J2 transformation with the board unit.
 
-- [ ] **Write the failing tests** for the short-edge flex, 2.40 mm maximum panel thickness excluding tape, and the active window alignment. Update tests that depend on the previous cap sizes.
-- [ ] **Red run:** run the model and case tests named in their READMEs. The old panel has its flex on the 77.4 mm edge.
-- [ ] **Implement** the panel, case openings, and membrane from the source dimensions. Keep the four caps separate when pressed. Regenerate only affected outputs.
-- [ ] **Green run and proof:** run the case and model tests, export the assembly and STLs, and render the board and case. Inspect fit in the assembly.
-- [ ] Commit the models and exports after the real layout is available.
+- [x] **Write the failing tests** for the short-edge flex, 2.40 mm maximum panel thickness excluding tape, and the active window alignment. Update tests that depend on the previous cap sizes.
+- [x] **Red run:** run the model and case tests named in their READMEs. The old panel has its flex on the 77.4 mm edge.
+- [x] **Implement** the panel, case openings, and membrane from the source dimensions. Keep the four caps separate when pressed. Regenerate only affected outputs.
+- [x] **Green run and proof:** run the case and model tests, export the assembly and STLs, and render the board and case. Inspect fit in the assembly.
+- [x] Commit the models and exports after the real layout is available.
 
 ### Task 3: BOM and assembly records
 
 Prerequisites: compare the live retail offers with the Surenoo drawing and the manufacturer's variant descriptions.
 
-- [ ] **Write the failing tests** as an audit of the existing BOM against the purchasing decisions. The current rows omit Z320IT010 and the number of GBC sets.
-- [ ] Correct the screen variant, button set quantity, hand-fit items, sourcing, and estimates. Reconcile the current BOM with the schematic export. Keep the provisional cell and unresolved mechanical hardware clearly labeled.
-- [ ] Check that a reader can distinguish the 14-pin prototype from the final bare panel, unused parts in a membrane kit from required parts, and owner assembly from shop assembly.
-- [ ] Commit the purchasing instructions and check them against the assembled board.
+- [x] **Write the failing tests** as an audit of the existing BOM against the purchasing decisions. The current rows omit Z320IT010 and the number of GBC sets.
+- [x] Correct the screen variant, button set quantity, hand-fit items, sourcing, and estimates. Reconcile the current BOM with the schematic export. Keep the provisional cell and unresolved mechanical hardware clearly labeled.
+- [x] Check that a reader can distinguish the 14-pin prototype from the final bare panel, unused parts in a membrane kit from required parts, and owner assembly from shop assembly.
+- [x] Commit the purchasing instructions and check them against the assembled board.
 
 ## Execution
 
 Work in the issue 33 worktree. Record any remaining physical fit or electrical uncertainty. The owner approves purchases and the finished PR.
+
+The first contact layout would have crossed a Pi mounting hole. The final D-pad uses that hole as its pivot. The panel rests on 1.0 mm insulating strips above the screw heads. The factory CSV covers 69 placements and excludes the hand-soldered parts. First-build fit and electrical tests remain open.

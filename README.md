@@ -4,7 +4,7 @@
 ![phase](https://img.shields.io/badge/phase-4%20of%207-blue)
 ![license](https://img.shields.io/badge/license-CERN--OHL--P%20v2-informational)
 
-![Marathon in its first case concept: a black 3D-printed case with red buttons, around the main board](case/renders/angle-front.png)
+![Marathon in its case: a black 3D-printed case with red buttons, around the main board](case/renders/angle-front.png)
 
 A handheld retro gaming console built around a Raspberry Pi Zero 2 W, designed for long battery life through a custom PCB that places every power, audio, and amplifier IC as a bare chip directly on the board.
 
@@ -14,13 +14,13 @@ A handheld retro gaming console built around a Raspberry Pi Zero 2 W, designed f
 - ✅ **Phase 2, Breadboard prototype:** complete. All subsystems (power, display, audio, buttons) verified end-to-end on 2026-04-03 / 2026-04-04.
 - 🔨 **Phase 3, Schematic capture (KiCad):** mostly complete. ERC is clean; a readability pass on the sheet remains.
 - 🔨 **Phase 4, PCB layout (KiCad):** in progress. Placement and routing are done, and DRC reports 0 errors. Provisional footprints still need checking against the real parts, and there are no fabrication files yet. Not ready for fabrication.
-- 🔨 **Phase 5, Case design:** first concept modeled in CadQuery, with STLs and renders in [`case/`](case/). Not printed yet, and several part sizes are provisional.
+- 🔨 **Phase 5, Case design:** outsourced nylon shells and loose buttons modeled in CadQuery, with STLs and renders in [`case/`](case/). Not printed yet, and several part sizes are provisional.
 
 See the [Phases](#phases) table below for the full roadmap.
 
 ## Design
 
-Marathon integrates its power management (BQ25616 charger, TPS61023 boost, LTC2954 power key controller and MAX17048 fuel gauge), I²S DAC (PCM5102A), and class-D amplifier (PAM8403) as bare ICs on a single custom PCB. The final board is planned for SMT assembly via JLCPCB. The design dedicates internal case volume to a thin, high-capacity LiPo cell, the source of the "Marathon" name.
+Marathon integrates its power management (BQ25616 charger, TPS61023 boost, LTC2954 power key controller and MAX17048 fuel gauge), I²S DAC (PCM5102A), and class-D amplifier (PAM8403) as bare ICs on a single custom PCB. The shop supplies the populated board and printed case parts. Final soldering, assembly, and testing take place at home. The design dedicates internal case volume to a thin, high-capacity LiPo cell, the source of the "Marathon" name.
 
 Design highlights:
 
@@ -97,9 +97,9 @@ flowchart LR
 | 2 | Breadboard prototype | ✅ Complete (2026-04-03 / 2026-04-04) |
 | 3 | Schematic capture (KiCad) | 🔨 Mostly complete |
 | 4 | PCB layout (KiCad) | 🔨 In progress |
-| 5 | Case design (3D print) | 🔨 First concept |
+| 5 | Case design (3D print) | 🔨 Modeled, first print pending |
 | 6 | Software & RetroPie tuning | 🔨 Partial (validated during Phase 2) |
-| 7 | Fabrication & final assembly (JLCPCB + hand-solder) | ⏳ Planned |
+| 7 | Populated PCB and printed parts, final assembly at home | ⏳ Planned |
 
 Full phase detail is in [`documentation/PROJECT_PLAN.md`](documentation/PROJECT_PLAN.md).
 
@@ -136,13 +136,13 @@ marathon/
 | Subsystem | Component | Notes |
 |-----------|-----------|-------|
 | Compute | Raspberry Pi Zero 2 W | Mounts on the back of the PCB on standoffs, joined by long-tail header pins |
-| Display | ILI9341 3.2" SPI LCD | 18-pin FPC ribbon soldered directly to the PCB |
+| Display | Z320IT010, 3.2" SPI LCD with ILI9341 controller, without touch | 18-pin FPC ribbon soldered directly to the PCB |
 | Audio DAC | PCM5102A (bare IC) | I²S input, line-level output |
 | Audio amp | PAM8403 (bare IC) | Class-D stereo, drives two speakers |
 | Power | BQ25616, TPS61023, LTC2954, MAX17048 (bare ICs) | Charging with temperature cutoff, 5 V boost, power key with clean shutdown, battery level |
 | Battery | 3.7 V LiPo, about 4000 mAh target | 105060-class cell, about 10 mm thick |
 | Input | Silicone membrane pads + tactile switches | Direct GPIO, no expander |
-| Case | Custom 3D print | First concept: two shells, 164.2 x 79.2 x 18.5 mm, held by four M2 screws (`case/`) |
+| Case | Custom 3D print | Two shells, 165.4 × 80.4 × 19.0 mm, held by four M2 screws |
 
 ## License
 

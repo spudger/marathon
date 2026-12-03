@@ -68,7 +68,7 @@ class Parts(unittest.TestCase):
         self.assertEqual(sorted(PARTS), sorted([
             'front-shell', 'back-shell', 'cap-dpad', 'cap-abxy', 'cap-start', 'cap-select',
             'cap-power', 'shoulder-l', 'shoulder-r', 'pad-dpad', 'pad-abxy', 'speaker-l',
-            'speaker-r', 'lens', 'gasket']))
+            'speaker-r', 'lens', 'gasket', 'lcd-shims']))
 
 
 class AtRest(unittest.TestCase):
@@ -105,6 +105,22 @@ class Reach(unittest.TestCase):
             with self.subTest(cap=name):
                 top = max(s.BoundingBox().zmax for s in SWITCH[ref])
                 self.gap(top, shape(name).BoundingBox().zmin)
+
+    def test_membranes_register_on_two_pins_and_rest_on_the_board(self):
+        # GBC reference: holes about 2.57 mm and opposite domes 16 mm apart. Both
+        # membranes have a 5.5 mm center opening and the same orientation.
+        for pad, refs in [('pad-dpad', ('SW10', 'SW11', 'SW12', 'SW13')),
+                          ('pad-abxy', ('SW14', 'SW15', 'SW16', 'SW17'))]:
+            _, (cx, cy) = case.contacts(PCB, refs)
+            sheet = PARTS[pad].sheet
+            self.assertFalse(sheet.isInside(cq.Vector(cx, -cy, 1.15)))
+            for dx, dy in [(-11.56, -9.83), (11.81, 9.98)]:
+                for height in (1.4, 1.8):
+                    p = cq.Vector(cx + dx, -(cy + dy), height)
+                    self.assertFalse(sheet.isInside(p))
+                    self.assertTrue(shape('front-shell').isInside(p))
+            for dx, dy in [(8, 0), (-8, 0), (0, 8), (0, -8)]:
+                self.assertTrue(shape(pad).isInside(cq.Vector(cx + dx, -(cy + dy), 4.4)))
 
     def test_face_caps_rest_on_their_domes(self):
         for cap, pad, refs in (('cap-dpad', 'pad-dpad', ('SW10', 'SW11', 'SW12', 'SW13')),
@@ -154,33 +170,60 @@ class InMotion(unittest.TestCase):
         for pad in ('pad-dpad', 'pad-abxy'):
             self.assertLessEqual(overlap(moved, PARTS[pad].sheet), TOLERANCE, f'{name} hits {pad}')
 
+    def test_dpad_center_stops_on_the_low_screw_before_opposing_contacts_close(self):
+        _, (cx, cy) = case.contacts(PCB, ('SW10', 'SW11', 'SW12', 'SW13'))
+        self.assertEqual((cx, cy), (37.5, 54.5))
+        column = box(cx - 1, cx + 1, cy - 1, cy + 1, 1.2, 3.5)
+        screw = max(s.intersect(column).BoundingBox().zmax for s in BOARD_ALL
+                    if overlap(s, column) > TOLERANCE)
+        pivot = shape('cap-dpad').intersect(column).BoundingBox().zmin
+        # The physical head stands 0.6 mm above the 1.0 mm main board. KiCad puts J1
+        # on the rear model plane, 0.085 mm outside the board datum used by the enclosure.
+        self.assertAlmostEqual(pivot - 1.6, 0.75, places=2)
+        self.assertGreater(pivot - screw, 0.70)
+        self.assertLess(pivot - screw, 0.90)
+
     def test_dpad_tipped_about_each_arm(self):
-        # Spec 027: the pivot is the far arm's bearing edge, 15.25 mm out, at the ceiling of the
-        # flange's pocket (z 5.2); the pressed arm's dome, 27.25 mm from it, travels 1 mm.
-        cx, cy = 43, 53
-        angle = math.degrees(math.asin(1.0 / 27.25))
+        # The 21 mm cross bears on the opposite flange flat, 11.5 mm from center.
+        # A 1 mm press at the dome center is the design travel, pending a physical check.
+        _, (cx, cy) = case.contacts(PCB, ('SW10', 'SW11', 'SW12', 'SW13'))
+        angle = math.degrees(math.asin(1.0 / (11.5 + 8.0)))
         for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             with self.subTest(arm=(dx, dy)):
-                px, py = cx - 15.25 * dx, cy - 15.25 * dy
-                pivot = cq.Vector(px, -py, 5.2)
+                px, py = cx - 11.5 * dx, cy - 11.5 * dy
+                pivot = cq.Vector(px, -py, 5.5)
                 # The arm points along (dx, -dy) here; z cross that tips it down.
                 axis = cq.Vector(dy, dx, 0)
                 moved = shape('cap-dpad').rotate(pivot, pivot + axis, angle)
-                low = moved.intersect(box(cx + 12 * dx - 1, cx + 12 * dx + 1,
-                                          cy + 12 * dy - 1, cy + 12 * dy + 1, -1, 20))
+                x, y = cx + 8 * dx, cy + 8 * dy
+                low = moved.intersect(box(x - 0.05, x + 0.05, y - 0.05, y + 0.05, -1, 20))
                 self.assertAlmostEqual(low.BoundingBox().zmin, 3.5, delta=0.05)  # pressed 1 mm
                 self.clear('cap-dpad', moved)
+                # Check the higher nominal head as well as KiCad's exported rear-mounted J1.
+                head = cq.Solid.makeCylinder(2.5, 0.6, cq.Vector(cx, -cy, 1.0))
+                self.assertLessEqual(overlap(moved, head), TOLERANCE)
 
     # A switch press closes the gap to the actuator, up to the 0.2 mm spec 027 allows, and then
     # the Alps switch's travel, 0.25 mm (assumed, provisional).
     SWITCH_STROKE = 0.2 + 0.25
 
     def test_caps_pressed_through_their_travel(self):
-        # Domes travel 1 mm (spec 027) and the caps rest on them.
-        for name, travel in (('cap-abxy', 1.0), ('cap-start', self.SWITCH_STROKE),
+        for name, travel in (('cap-start', self.SWITCH_STROKE),
                              ('cap-select', self.SWITCH_STROKE), ('cap-power', self.SWITCH_STROKE)):
             with self.subTest(cap=name):
                 self.clear(name, shape(name).translate(cq.Vector(0, 0, -travel)))
+
+    def test_each_face_button_can_move_with_its_neighbors_at_rest(self):
+        caps = shape('cap-abxy').Solids()
+        self.assertEqual(len(caps), 4)
+        for i, cap in enumerate(caps):
+            for travel in (0.5, 1.0):
+                with self.subTest(button=i, travel=travel):
+                    moved = cap.translate(cq.Vector(0, 0, -travel))
+                    self.clear('cap-abxy', moved)
+                    for j, neighbor in enumerate(caps):
+                        if i != j:
+                            self.assertGreater(moved.distance(neighbor), 1.0)
 
     def test_shoulders_pressed_through_their_travel(self):
         for name in ('shoulder-l', 'shoulder-r'):
@@ -199,33 +242,51 @@ class InMotion(unittest.TestCase):
 
 
 class Size(unittest.TestCase):
-    def test_body_is_164_2_by_79_2_by_18_5_mm(self):
-        # Spec 027: the board plus 0.3 mm and a 1.8 mm wall; 18.5 mm from back face to front face.
+    def test_body_is_165_4_by_80_4_by_19_mm(self):
+        # The board plus 0.3 mm play and a 2.4 mm wall per side, with a 19 mm body.
         bb = shape('front-shell').fuse(shape('back-shell')).BoundingBox()
-        self.assertAlmostEqual(bb.xlen, 164.2, places=2)
-        self.assertAlmostEqual(bb.ylen, 79.2, places=2)
+        self.assertAlmostEqual(bb.xlen, 165.4, places=2)
+        self.assertAlmostEqual(bb.ylen, 80.4, places=2)
         self.assertAlmostEqual(bb.zmin, -12.5, places=2)
-        self.assertAlmostEqual(bb.zmax, 6.0, places=2)
+        self.assertAlmostEqual(bb.zmax, 6.5, places=2)
+
+    def test_shell_joint_has_two_one_mm_walls_and_clearance(self):
+        # Across a straight part of the shell seam. The gap is between separately printed parts.
+        x, y = PCB.x0, 60
+        strip = box(x - 4, x, y - 0.01, y + 0.01, -0.76, -0.74)
+        skirt = shape('front-shell').intersect(strip)
+        rebate = shape('back-shell').intersect(strip)
+        self.assertAlmostEqual(skirt.BoundingBox().xlen, 1.0, places=2)
+        self.assertAlmostEqual(rebate.BoundingBox().xlen, 1.0, places=2)
+        self.assertAlmostEqual(skirt.distance(rebate), 0.4, places=2)
+
+    def test_lens_fits_the_pocket_with_clearance(self):
+        _, pocket, _ = case.lcd(PCB)
+        bb = shape('lens').BoundingBox()
+        self.assertAlmostEqual(bb.xlen, 71.2, places=2)
+        self.assertAlmostEqual(bb.ylen, 55.0, places=2)
+        self.assertAlmostEqual(bb.zlen, 0.5, places=2)
+        self.assertAlmostEqual((pocket[1] - pocket[0] - bb.xlen) / 2, 0.3, places=2)
+        self.assertAlmostEqual((pocket[3] - pocket[2] - bb.ylen) / 2, 0.3, places=2)
 
 
 class Plate(unittest.TestCase):
-    """Spec 027: pockets in the front plate's inside make room for the cap flanges (to z 5.2), the
-    speakers, and the mute switch's body, and leave at least 0.8 mm of plate over them."""
+    """Pockets in the front plate's inside make room for the cap flanges (to z 5.5), the
+    speakers, and the mute switch's body, and leave at least 1.0 mm of plate over them."""
 
     def assert_pocket_under_plate(self, x, y):
         shell = shape('front-shell')
         self.assertFalse(shell.isInside(cq.Vector(x, -y, 5.1)))   # the pocket
-        for z in (5.3, 5.9):                                      # 0.8 mm of plate
+        for z in (5.6, 6.4):                                      # 1.0 mm of plate
             self.assertTrue(shell.isInside(cq.Vector(x, -y, z)), z)
 
     def test_plate_over_the_cap_flanges(self):
-        # A point over each flange's flat: the cap's edge plus 0.5 mm. The D-pad's arms end
-        # 14.5 mm from its center at (43, 53); ABXY caps are 9 mm round; Start and Select are
-        # 8 x 3.5 mm pills; the power cap is 5 mm round.
-        points = {'cap-dpad': (43 + 15.0, 53)}
+        # Sample the strip of plate above each flange, outside its 0.4 mm running clearance.
+        _, (cx, cy) = case.contacts(PCB, ('SW10', 'SW11', 'SW12', 'SW13'))
+        points = {'cap-dpad': (cx + 11.05, cy)}
         for ref in ('SW14', 'SW15', 'SW16', 'SW17'):
             x, y = PCB.at(ref)
-            points[f'cap-abxy {ref}'] = (x + 5.0, y)
+            points[f'cap-abxy {ref}'] = (x + 4.30, y)
         for name, ref in (('cap-start', 'SW18'), ('cap-select', 'SW19')):
             x, y = PCB.at(ref)
             points[name] = (x, y + 2.25)
@@ -234,6 +295,41 @@ class Plate(unittest.TestCase):
         for name, (x, y) in points.items():
             with self.subTest(cap=name):
                 self.assert_pocket_under_plate(x, y)
+
+    def test_cap_flange_and_skin_are_at_least_one_mm(self):
+        cap = shape('cap-abxy')
+        x, y = PCB.at('SW14')
+        # Check near the outside of the 4.75 mm-radius flange as well as its bearing face.
+        sample = box(x + 4.69, x + 4.71, y - 0.01, y + 0.01, 0, 20)
+        flange = cap.intersect(sample).BoundingBox()
+        skin = shape('front-shell').intersect(sample).BoundingBox()
+        self.assertGreaterEqual(round(flange.zlen, 2), 1)
+        self.assertGreaterEqual(round(skin.zlen, 2), 1)
+
+    def test_panel_shims_support_the_frame_and_clear_the_fold(self):
+        shims = shape('lcd-shims').Solids()
+        self.assertEqual(len(shims), 4)
+        for shim in shims:
+            bb = shim.BoundingBox()
+            self.assertAlmostEqual(bb.xlen, 8, places=2)
+            self.assertAlmostEqual(bb.ylen, 2.5, places=2)
+            self.assertAlmostEqual(bb.zmin, 1.0, delta=0.01)
+            self.assertAlmostEqual(bb.zmax, 2.0, delta=0.01)
+            # The 2.5 mm support band is inside the backing frame at either long side.
+            self.assertTrue(bb.ymax < -75 or bb.ymin > -29)
+
+    def test_lcd_back_clears_both_front_screw_heads(self):
+        # The other two Pi mount holes are outside the panel. The lowest possible back
+        # over either of these two screw heads must clear its nominal head and any pin ends.
+        for x, y in ((95.5, 31.5), (95.5, 54.5)):
+            column = box(x - 0.1, x + 0.1, y - 0.1, y + 0.1, 1.85, 2.25)
+            lcd_back = min(s.intersect(column).BoundingBox().zmin for s in BOARD_ALL
+                           if overlap(s, column) > 0.001)
+            self.assertGreaterEqual(lcd_back - 1.6, 0.39)
+
+    def test_window_tracks_asymmetric_lcd_active_area(self):
+        window, _, _ = case.lcd(PCB)
+        self.assertEqual(tuple(round(v, 2) for v in window), (64.15, 129.95, 27.2, 76.8))
 
     def test_plate_over_the_speakers(self):
         # A point inside each speaker's ring, outside its grille (5.5 mm across its holes).
@@ -248,26 +344,25 @@ class Plate(unittest.TestCase):
         self.assert_pocket_under_plate(x + 4.0, y)
 
     def test_usb_pocket_stays_under_the_front_edge_fillet(self):
-        # Spec 027: the 0.6 mm deep pocket around the USB-C opening ends at z 5.0, where the
-        # front edge's 1.0 mm fillet starts, so no thin lip is left over it. The wall's outer
-        # face is at board y 97.1 (the board's edge, 0.3 mm, and a 1.8 mm wall).
+        # At the plug overmold edge the pocket's top is z 5.38 and the edge fillet starts at 5.5.
         x, _ = PCB.at('J4')
         shell = shape('front-shell')
-        self.assertFalse(shell.isInside(cq.Vector(x + 5.0, -96.8, 4.9)))  # the pocket
-        self.assertTrue(shell.isInside(cq.Vector(x + 5.0, -96.8, 5.1)))   # wall over it
+        self.assertFalse(shell.isInside(cq.Vector(x + 4.0, -96.8, 5.2)))
+        self.assertTrue(shell.isInside(cq.Vector(x + 4.0, -96.8, 5.45)))
 
     def test_gasket_bears_on_the_lcd_glass_under_the_lens(self):
-        # On the glass outside the active area, at board (135, 53): the gasket starts at the
+        # On the glass outside the active area, at board (131, 53): the gasket starts at the
         # glass's top, and the lens sits at least 0.5 mm above it.
-        column = box(134.5, 135.5, 52.5, 53.5, -1, 20)
+        column = box(130.5, 131.5, 52.5, 53.5, -1, 20)
         glass = max(s.intersect(column).BoundingBox().zmax for s in BOARD_ALL
                     if overlap(s, column) > 0)
-        self.assertAlmostEqual(shape('gasket').BoundingBox().zmin, glass, places=2)
+        # KiCad's exported board surface is 0.005 mm below the nominal 1 mm top.
+        self.assertAlmostEqual(shape('gasket').BoundingBox().zmin, glass, delta=0.01)
         self.assertGreaterEqual(shape('lens').BoundingBox().zmin - glass, 0.5)
 
 
 class Fasteners(unittest.TestCase):
-    """Spec 027: the insert hole runs from z 1.0 to 4.5, a 2 mm bore on to 5.2; the M2 x 12 mm
+    """The insert hole runs from z 1.0 to 5.0, a 2 mm bore on to 5.5; the M2 x 12 mm
     screw's head seats 4.5 mm into the back face, at z -8.0, so its tip ends at z 4.0."""
 
     def inside(self, name, x, y, z):
@@ -276,10 +371,16 @@ class Fasteners(unittest.TestCase):
     def test_front_boss_is_open_to_the_bore_s_end(self):
         for x, y in PCB.holes:
             with self.subTest(hole=(x, y)):
-                for z in (1.2, 3.0, 4.4, 5.1):
+                for z in (1.2, 3.0, 4.4, 5.4):
                     self.assertFalse(self.inside('front-shell', x, y, z), z)
-                self.assertTrue(self.inside('front-shell', x, y, 5.3))
+                self.assertTrue(self.inside('front-shell', x, y, 5.6))
                 self.assertTrue(self.inside('front-shell', x + 1.9, y, 3.0))  # insert wall
+
+    def test_insert_has_four_mm_of_bore_and_wall_around_it(self):
+        # CNC Kitchen M2 x 3 specifies a 3.2 mm hole, L + 1 mm deep, with 1.3 mm of wall.
+        for x, y in PCB.holes:
+            self.assertFalse(self.inside('front-shell', x + 1.59, y, 4.99))
+            self.assertTrue(self.inside('front-shell', x + 2.91, y, 3.0))
 
     def test_back_boss_has_a_counterbore_and_a_clearance_hole(self):
         for x, y in PCB.holes:
@@ -291,12 +392,12 @@ class Fasteners(unittest.TestCase):
 
 
 class Printed(unittest.TestCase):
-    # Spec 027, "Printing": every printed part, as one STL each, in its print orientation, with
-    # its height on the bed: shells 7.5 mm (front face to skirt) and 13.2 mm (back face to the
+    # Every printed part, as one STL each, in its print orientation, with
+    # its height on the bed: shells 8.0 mm (front face to skirt) and 13.2 mm (back face to the
     # USB-C tab), caps from flange or stem to top, shoulder buttons standing on the flange's face.
     HEIGHTS = {
-        'front-shell': 7.5, 'back-shell': 13.2, 'cap-dpad': 5.0, 'cap-abxy': 3.0,
-        'cap-start-select': 4.1, 'cap-power': 3.1, 'shoulder': 4.5,
+        'front-shell': 8.0, 'back-shell': 13.2, 'cap-dpad': 5.65, 'cap-abxy': 3.5,
+        'cap-start-select': 4.6, 'cap-power': 3.6, 'shoulder': 5.1,
     }
 
     @classmethod
@@ -320,6 +421,22 @@ class Printed(unittest.TestCase):
                 zs = stl_z(self.out / 'stl' / f'{name}.stl')
                 self.assertAlmostEqual(min(zs), 0.0, places=3)
                 self.assertAlmostEqual(max(zs), height, places=2)
+
+    def test_laser_cut_lens_has_one_closed_outline_in_mm(self):
+        import ezdxf
+
+        path = self.out / 'lens.dxf'
+        doc = ezdxf.readfile(path)
+        self.assertEqual(doc.units, ezdxf.units.MM)
+        self.assertEqual(sorted(e.dxftype() for e in doc.modelspace()), ['ARC'] * 4 + ['LINE'] * 4)
+        cut = cq.importers.importDXF(str(path)).val()
+        self.assertEqual(len(cut.Wires()), 1)
+        self.assertTrue(cut.Wires()[0].IsClosed())
+        self.assertAlmostEqual(cut.Area(), shape('lens').Volume() / 0.5, places=3)
+        bb = cut.BoundingBox()
+        self.assertAlmostEqual(bb.xlen, 71.2, places=2)
+        self.assertAlmostEqual(bb.ylen, 55.0, places=2)
+        self.assertAlmostEqual(bb.zmin, 0.0, places=2)
 
     def test_writes_the_assembly_as_step(self):
         step = self.out / 'step' / 'marathon-case.step'

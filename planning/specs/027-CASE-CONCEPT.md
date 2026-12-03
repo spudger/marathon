@@ -6,6 +6,8 @@
 - **Draft:** planning/drafts/README-HERO-RENDER.md
 - **Plans:** spudger/marathon#28, spudger/marathon#31
 
+The [current case](../../case/README.md) uses the selected display, Game Boy Color membranes, and outsourced nylon prints. Its production dimensions supersede this first concept.
+
 ## Problem
 
 Phase 5 of `documentation/PROJECT_PLAN.md` needs a case, and none exists. `case/README.md` is a

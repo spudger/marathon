@@ -2,8 +2,8 @@
 
     uv run --no-project --python 3.12 --with cadquery==2.5.2 python case/case.py
 
-Writes the assembly as case/step/marathon-case.step and each printed part as an STL in case/stl/,
-standing in its print orientation. Positions come from pcb/marathon.kicad_pcb through board.py.
+Writes the assembly in case/step/, each printable STL in case/stl/, and a millimeter cut
+outline for the lens in case/lens.dxf. Positions come from pcb/marathon.kicad_pcb through board.py.
 
 Coordinates are the case's, as KiCad's STEP export of the board has them: x is the board's x, y is
 minus the board's y, and z rises from the board's back surface, so the board's front is z = 1.0.
@@ -26,24 +26,26 @@ HERE = Path(__file__).resolve().parent
 BOARD_TOP = 1.0          # the board's front
 BACK = -12.5             # back face of the case: a 1.2 mm floor
 BACK_IN = -11.3          # inside of the back: spec 022's battery clearance
-PLATE_IN = 4.5           # inside of the front plate, underside of the lens
+PLATE_IN = 4.5           # inside of the front plate
+LENS_BOTTOM = 5.0        # top of the compressed gasket
 LENS = 0.5               # lens thickness; the lens pocket's depth
-FRONT = 6.0              # front face
-GLASS = 3.95             # top of the LCD's glass outside the active area (tools/render/models.py)
-PLATE_MIN = 0.8          # the plate left over the pockets in its inside
+FRONT = 6.5              # front face
+KICAD_FRONT = 0.995      # front model mounting plane in KiCad's STEP export of this stackup
+GLASS = KICAD_FRONT + 1.0 + 2.4  # installed shims and the maximum non-touch panel thickness
+PLATE_MIN = 1.0          # the plate left over the pockets in its inside
 RELIEF_TOP = FRONT - PLATE_MIN   # ceiling of the pockets over the cap flanges and the speakers
 
-# Walls and fits (spec 027, "Shells and fasteners" and "Provisional figures").
+# Separately printed SLS parts. The shell registration joint has two 1 mm walls.
 CLEAR = 0.3              # board edge to the inside of the wall
-WALL = 1.8
+WALL = 2.4               # two 1.0 mm walls and 0.4 mm clearance at the joint
 SKIRT = 1.5              # how far the front shell's skirt reaches below the split at z = 0
-SKIRT_T = 0.8
-SKIRT_GAP = 0.15
-CAP_CLEAR = 0.25         # around each cap, a side
+SKIRT_T = 1.0
+SKIRT_GAP = 0.4
+CAP_CLEAR = 0.4          # around each cap, a side
 
 # Fasteners.
-BOSS_R = 2.75            # 5.5 mm bosses
-INSERT_R, INSERT_TOP = 1.6, 4.5     # M2 x 3 mm heat-set insert hole, from the boss's end
+BOSS_R = 3.0             # 1.4 mm around the 3.2 mm insert hole, 1 mm around the head recess
+INSERT_R, INSERT_TOP = 1.6, 5.0     # M2 x 3 mm heat-set insert hole, from the boss's end
 BORE_R, BORE_TOP = 1.0, RELIEF_TOP  # past the M2 x 12 mm screw's tip, at z 4.0
 SCREW_R, HEAD_R, HEAD_DEPTH = 1.2, 2.0, 4.5   # the head seats at z -8.0
 
@@ -51,26 +53,29 @@ SCREW_R, HEAD_R, HEAD_DEPTH = 1.2, 2.0, 4.5   # the head seats at z -8.0
 CAP_TOP_FACE = FRONT + 1.5    # D-pad and ABXY, 1.5 mm proud
 CAP_TOP_PILL = FRONT + 1.0    # Start and Select, 1.0 mm proud
 # Flanges sit on the domes (DOME_TOP) and bear on the ceiling of a pocket in the plate.
-FLANGE_GROW, FLANGE_BOTTOM, FLANGE_TOP, CHAMFER = 1.25, 4.5, RELIEF_TOP, 0.5
+FLANGE_GROW, FLANGE_BOTTOM, FLANGE_TOP = 1.0, 4.5, RELIEF_TOP
 SWITCH_TOP = BOARD_TOP + 1.8   # Alps SKTHACE010, 1.8 mm tall (datasheet, via the footprint)
 STEM_GAP, STEM_R = 0.1, 1.0
-NUB_GAP, NUB_R = 0.7, 1.5
+PIVOT_TOP = BOARD_TOP + 0.6    # NBK screw head in the membrane's center opening
+NUB_GAP, NUB_R = 0.75, 1.75
 
-# Silicone pads, provisional: a cross 34 mm across with 9 mm arms and a 20 mm center square,
-# a 0.8 mm sheet, and domes rising to 3.5 mm off the board.
-PAD_SPAN, PAD_ARM, PAD_CENTER, PAD_SHEET, DOME_TOP = 34.0, 9.0, 20.0, 0.8, BOARD_TOP + 3.5
-POST_OFFSET, POST_R = 7.5, 1.25
+# FunnyPlaying GBC D-pad. Envelope, web, rim, and dome heights from the esp-box-emu
+# GBC membrane model. Hole locations follow its board footprint, in board coordinates.
+PAD_WIDTH, PAD_LENGTH = 28.0, 25.0
+PAD_SHEET, PAD_RIM, DOME_TOP = 0.3, 1.3, BOARD_TOP + 3.5
+PAD_HOLES = ((-11.56, -9.83), (11.81, 9.98))
+PAD_HOLE_R, POST_R = 1.285, 0.95
 
 # Speakers, provisional: 15 mm across, 4.0 mm thick, in rings on the front plate.
 SPEAKER_R, SPEAKER_T = 7.5, 4.0
 SPEAKERS = {'speaker-l': (48, 82), 'speaker-r': (150, 80)}
 RING_IN, RING_WALL, RING_BOTTOM = 7.7, 1.0, 2.5
-GRILLE_HOLE_R, GRILLE_PITCH, GRILLE_R = 0.6, 2.0, 5.5
+GRILLE_HOLE_R, GRILLE_PITCH, GRILLE_R = 0.6, 2.3, 5.5
 
-# The LCD, from J2's position and tools/render/models.py.
-ACTIVE = (-32.4, 32.4, -50.3, -1.7)      # x0, x1, y0, y1 from J2, board y
-GLASS_OUTLINE = (-38.7, 38.7, -53.0, 1.0)
-WINDOW_GROW, POCKET_GROW, LENS_GAP = 0.5, 3.0, 0.1
+# The non-touch Z320IT010, in board axes from the center of the folded FPC contacts.
+ACTIVE = (-57.39, 7.41, -23.64, 24.96)
+GLASS_OUTLINE = (-60.74, 16.66, -26.34, 27.66)
+WINDOW_GROW, POCKET_GROW, LENS_GAP = 0.5, 3.0, 0.3
 
 # Mute switch, provisional: a 2.0 x 1.5 mm actuator with 3 mm of travel.
 MUTE_SLOT = (2.0 + 3.0 + 0.6, 1.5 + 0.6)
@@ -78,9 +83,9 @@ MUTE_BODY = (10.0, 4.4)                  # its body reaches z 4.8, above the pla
 
 # USB-C: J4's receptacle from KiCad's STEP export: 8.94 mm wide, z 1.0 to 4.26.
 USB_HALF_W, USB_TOP, USB_TAB_TOP = 4.47, 4.26, 0.7
-# Width, height, depth. Centered on the receptacle (z 2.63), it ends at z 4.98, under the front
-# edge's 1.0 mm fillet, which starts at z 5.0.
-USB_POCKET = (12.5, 4.7, 0.6)
+# Width, height, depth. Centered on the receptacle (z 2.63), it ends at z 5.38, under the front
+# edge's 1.0 mm fillet, which starts at z 5.5.
+USB_POCKET = (12.5, 5.5, 1.2)
 
 # Shoulder buttons: the plungers end at board y 21.02 (KiCad's STEP export).
 SHOULDER_W, SHOULDER_FLANGE_W = 14.0, 18.0
@@ -172,17 +177,17 @@ def pill_outline(x, y, length, width):
 
 
 def cap(outline, top, stem=None, nub=None):
-    """A cap: its body through the plate, a chamfered flange under it, and a stem or a nub.
+    """A cap, its retaining flange under the plate, and a stem or pivot nub.
 
     stem is (x, y) of the switch it presses; nub is (x, y) of the D-pad's center.
     """
     body = prism(outline, 0, FLANGE_BOTTOM, top).edges('>Z').fillet(0.6 if top > FRONT else 0.4)
-    flange = prism(outline, FLANGE_GROW, FLANGE_BOTTOM, FLANGE_TOP).edges('>Z').chamfer(CHAMFER)
+    flange = prism(outline, FLANGE_GROW, FLANGE_BOTTOM, FLANGE_TOP)
     shape = body.union(flange)
     if stem:
         shape = shape.union(cylinder(*stem, STEM_R, SWITCH_TOP + STEM_GAP, FLANGE_BOTTOM))
     if nub:
-        shape = shape.union(cylinder(*nub, NUB_R, BOARD_TOP + PAD_SHEET + NUB_GAP, FLANGE_BOTTOM))
+        shape = shape.union(cylinder(*nub, NUB_R, PIVOT_TOP + NUB_GAP, FLANGE_BOTTOM))
     return solid(shape)
 
 
@@ -192,30 +197,42 @@ def contacts(pcb, refs):
 
 
 def pad(center, dome_pts):
+    """Envelope of the purchased membrane. Its center and two locating holes are open."""
     cx, cy = center
-    sheet = (rbox(cx - PAD_SPAN / 2, cx + PAD_SPAN / 2, cy - PAD_ARM / 2, cy + PAD_ARM / 2,
-                  BOARD_TOP, BOARD_TOP + PAD_SHEET, 1.0)
-             .union(rbox(cx - PAD_ARM / 2, cx + PAD_ARM / 2, cy - PAD_SPAN / 2, cy + PAD_SPAN / 2,
-                         BOARD_TOP, BOARD_TOP + PAD_SHEET, 1.0))
-             .union(rbox(cx - PAD_CENTER / 2, cx + PAD_CENTER / 2, cy - PAD_CENTER / 2,
-                         cy + PAD_CENTER / 2, BOARD_TOP, BOARD_TOP + PAD_SHEET, 1.0)))
-    z0 = BOARD_TOP + PAD_SHEET
-    domes = [cq.Solid.makeCone(3.0, 1.5, DOME_TOP - z0, cq.Vector(x, -y, z0)) for x, y in dome_pts]
+    # The two opposite tooling tabs carry the raised rim to the registration holes.
+    # The outline approximates the reference envelope for collision checks.
+    z = BOARD_TOP
+    outer = (cylinder(cx, cy, 14.5, z, z + PAD_RIM)
+             .intersect(rbox(cx - PAD_WIDTH / 2, cx + PAD_WIDTH / 2, cy - PAD_LENGTH / 2,
+                              cy + PAD_LENGTH / 2, z, z + PAD_RIM, 2)))
+    for dx, dy in PAD_HOLES:
+        length = math.hypot(dx, dy)
+        tab = (cq.Workplane().center(cx + dx / 2, -cy - dy / 2)
+               .slot2D(length + 4.4, 4.4, math.degrees(math.atan2(-dy, dx)))
+               .extrude(PAD_RIM).translate((0, 0, z)))
+        outer = outer.union(tab)
+    sheet = outer.cut(cylinder(cx, cy, 13, z + PAD_SHEET, z + PAD_RIM + 0.1))
+    sheet = sheet.cut(cylinder(cx, cy, 2.75, z - 0.1, z + PAD_RIM + 0.1))
+    for dx, dy in PAD_HOLES:
+        sheet = sheet.cut(cylinder(cx + dx, cy + dy, PAD_HOLE_R, z - 0.1, z + PAD_RIM + 0.1))
     whole = sheet.val()
-    for d in domes:
-        whole = whole.fuse(d)
+    for x, y in dome_pts:
+        dome = cq.Solid.makeCone(3.25, 2.5, DOME_TOP - z - PAD_SHEET,
+                                 cq.Vector(x, -y, z + PAD_SHEET))
+        whole = whole.fuse(dome)
     return solid(whole.clean()), solid(sheet)
 
 
 def posts(center):
+    """The shoulder captures the rim. Its pilot passes into the hole and stops above the board."""
     cx, cy = center
-    shape = None
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            c = cylinder(cx + sx * POST_OFFSET, cy + sy * POST_OFFSET, POST_R,
-                         BOARD_TOP + PAD_SHEET, PLATE_IN + 0.1)
-            shape = c if shape is None else shape.union(c)
-    return shape
+    posts = cq.Workplane()
+    for dx, dy in PAD_HOLES:
+        x, y = cx + dx, cy + dy
+        seat = cylinder(x, y, 2, BOARD_TOP + PAD_RIM, PLATE_IN + 0.1)
+        pin = cylinder(x, y, POST_R, BOARD_TOP + 0.25, BOARD_TOP + PAD_RIM)
+        posts = posts.union(seat.union(pin))
+    return posts
 
 
 def grille(x, y):
@@ -262,7 +279,7 @@ def front_shell(pcb, outline, holes):
 
     window, pocket, _ = lcd(pcb)
     shell = shell.cut(rbox(*window, PLATE_IN - 1, FRONT + 1, 1.0))
-    shell = shell.cut(rbox(*pocket, PLATE_IN - 1, PLATE_IN + LENS, 2.0))
+    shell = shell.cut(rbox(*pocket, PLATE_IN - 1, LENS_BOTTOM + LENS, 2.0))
 
     for x, y in pcb.holes:
         shell = shell.union(cylinder(x, y, BOSS_R, BOARD_TOP, PLATE_IN + 0.1))
@@ -320,7 +337,7 @@ def back_shell(pcb, outline):
                              pcb.y1 + CLEAR, pcb.y1 + CLEAR + WALL,
                              -SKIRT - SKIRT_GAP - 0.1, USB_TAB_TOP))
     shell = shell.cut(usb_pocket(pcb))
-    return solid(shell.clean())
+    return solid(shell.cut(usb_pocket(pcb)).clean())
 
 
 def shoulder(pcb, ref):
@@ -355,8 +372,9 @@ def build(pcb=None):
         'cap-select': pill_outline(*pcb.at('SW19'), 8.0, 3.5),
         'cap-power': circle_outline(*pcb.at('SW1'), 2.5),
     }
-    # 9 mm caps: the flange of the one at x 145 then clears the LCD's edge (x 138.7) by 0.55 mm.
-    abxy = [circle_outline(x, y, 4.5) for x, y in abxy_pts]
+    # At 8 mm radius the centers are 11.31 mm apart diagonally. The 10.3 mm
+    # pocket around each 7.5 mm button leaves 1.01 mm of front plate between adjacent pockets.
+    abxy = [circle_outline(x, y, 3.75) for x, y in abxy_pts]
 
     def add(name, shape, color, kind, stl=None, rotate_x=0.0, **extra):
         print_shape = on_bed(shape, rotate_x) if stl else None
@@ -389,11 +407,19 @@ def build(pcb=None):
 
     window, pocket, glass = lcd(pcb)
     lens = (pocket[0] + LENS_GAP, pocket[1] - LENS_GAP, pocket[2] + LENS_GAP, pocket[3] - LENS_GAP)
-    add('lens', solid(rbox(*lens, PLATE_IN, PLATE_IN + LENS, 2.0 - LENS_GAP)), CLEAR_LENS,
+    # Rigid insulating strips under the backing frame, clear of the header pins,
+    # screw heads, and FPC. The 1 mm installed stack includes any adhesive.
+    shims = [solid(rbox(x, x + 8, y, y + 2.5, KICAD_FRONT, KICAD_FRONT + 1))
+             for x in (glass[0] + 4, glass[1] - 12)
+             for y in (glass[2] + 1, glass[3] - 3.5)]
+    add('lcd-shims', cq.Compound.makeCompound(shims), FOAM, 'bought')
+    add('lens', solid(rbox(*lens, LENS_BOTTOM, LENS_BOTTOM + LENS, 2.0 - LENS_GAP)), CLEAR_LENS,
         'bought')
     frame = (max(lens[0], glass[0]), min(lens[1], glass[1]), max(lens[2], glass[2]),
              min(lens[3], glass[3]))
-    gasket = rbox(*frame, GLASS, PLATE_IN).cut(rbox(*window, GLASS - 1, PLATE_IN + 1, 1.0))
+    gasket = (rbox(*frame, GLASS, LENS_BOTTOM)
+              .intersect(rbox(*lens, GLASS, LENS_BOTTOM, 2.0 - LENS_GAP))
+              .cut(rbox(*window, GLASS - 1, LENS_BOTTOM + 1, 1.0)))
     add('gasket', solid(gasket), FOAM, 'bought')
     return parts
 
@@ -412,6 +438,11 @@ def write_all(parts, out=HERE):
     (out / 'stl').mkdir(parents=True, exist_ok=True)
     assembly(parts).export(str(out / 'step' / 'marathon-case.step'), exportType='STEP')
     print(f'wrote {out / "step" / "marathon-case.step"}')
+    lens_face = cq.Workplane(obj=parts['lens'].shape).faces('>Z').val()
+    bb = lens_face.BoundingBox()
+    outline = lens_face.outerWire().translate(cq.Vector(-bb.xmin, -bb.ymin, -bb.zmax))
+    cq.exporters.exportDXF(outline, str(out / 'lens.dxf'))
+    print(f'wrote {out / "lens.dxf"}')
     written = set()
     for p in parts.values():
         if p.stl and p.stl not in written:
