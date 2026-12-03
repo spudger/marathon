@@ -2,7 +2,7 @@
 
 - **Status:** built
 - **Issue:** spudger/marathon#33
-- **PRs:** none yet
+- **PRs:** spudger/marathon#34
 - **Draft:** none
 - **Spec:** none (one PR)
 
