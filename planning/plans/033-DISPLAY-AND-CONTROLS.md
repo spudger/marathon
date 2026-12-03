@@ -78,4 +78,4 @@ Prerequisites: compare the live retail offers with the Surenoo drawing and the m
 
 Work in the issue 33 worktree. Record any remaining physical fit or electrical uncertainty. The owner approves purchases and the finished PR.
 
-The first contact layout would have crossed a Pi mounting hole. The final D-pad uses that hole as its pivot. The panel rests on 1.0 mm insulating strips above the screw heads. The factory CSV covers 69 placements and excludes the hand-soldered parts. First-build fit and electrical tests remain open.
+The first contact layout would have crossed a Pi mounting hole. The final D-pad uses that hole as its pivot. The installed supports hold the panel 1.0 mm above the board. The extended solder pads allow 0 to 2 mm of lost ribbon reach relative to the flat fold in the drawing. The factory CSV covers 69 placements and excludes the hand-soldered parts. First-build fit and electrical tests remain open.

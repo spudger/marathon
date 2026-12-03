@@ -1,6 +1,6 @@
 # Marathon bill of materials
 
-Quantities are for one handheld. Order a populated two-sided PCB, loose printed parts, and the items in the home assembly list. The shop fits the 69 surface-mount parts in the next three tables, six on the front and 63 on the back. Download the [factory BOM](board-assembly.csv). Match the quote and placement files to the same revision of the [KiCad design](../pcb/) before fabrication.
+Quantities are for one handheld. Order a populated two-sided PCB, loose printed parts, and the items in the home assembly list. The shop fits the 69 surface-mount parts in the next three tables, six on the front and 63 on the back. Download the [factory BOM](board-assembly.csv). The [PCB export instructions](../pcb/README.md#rebuild-the-shop-bom) produce the matching two-sided placement file for the release package.
 
 ## Board assembly
 
@@ -9,7 +9,7 @@ The catalog links identify parts for the quote. PCBWay can source by manufacture
 | Ref | Qty | Function and footprint | Manufacturer part number | Distributor |
 | --- | ---: | --- | --- | --- |
 | B1 | 1 | Battery socket, right-angle JST PH, three pins, 2 mm pitch, SMT | JST S3B-PH-SM4-TB(LF)(SN) | [C265101](https://jlcpcb.com/partdetail/C265101) |
-| J4 | 1 | Power-only USB-C, six contacts, top mount | GCT USB4125-GF-A-0190 | [C5246813](https://jlcpcb.com/partdetail/C5246813) |
+| J4 | 1 | Power-only USB-C, six surface-mount contacts and four through-hole shield legs. Include soldering all four legs in the shop quote. | GCT USB4125-GF-A-0190 | [C5246813](https://jlcpcb.com/partdetail/C5246813) |
 | U2 | 1 | Stereo DAC, TSSOP-20 | TI PCM5102APWR | [C107671](https://jlcpcb.com/partdetail/C107671) |
 | U3 | 1 | Stereo amplifier, narrow SOIC-16 | Slkor PAM8403 | [C5122557](https://jlcpcb.com/partdetail/C5122557) |
 | U4 | 1 | Charger, RTW WQFN-24 with exposed pad | TI BQ25616RTWR | [C2866447](https://jlcpcb.com/partdetail/C2866447) |
@@ -73,7 +73,7 @@ Leave J1, J2, J5, J6, and SW2 unpopulated at the shop. SW10 to SW13 are exposed 
 | Part | Buy for one handheld | Order details |
 | --- | --- | --- |
 | Display, J2 | 1 bare Z320IT010 | Choose **non-touch, ILI9341**, 240 × 320, four-wire SPI, 18 solder contacts on 0.8 mm pitch. Other Z320IT010 variants use an ST7789V controller or add a touch layer. Match page 4 of the Surenoo STP0320A1-240320 drawing to the seller's flex before ordering. Solder the flex at home. [Retail listing](https://www.alibaba.com/pla/Z320IT010_1600107703929.html) · [Variants](https://www.eya-display.com/z320it010/) · [Drawing](https://surenoo.tech/download/04_STP/0320/STP0320A1-240320.pdf#page=4) |
-| D-pad and ABXY membranes | 2 FunnyPlaying GBC replacement silicone pad sets | Use the single four-way D-pad membrane from each set, one per cluster. The A/B and Start/Select pieces are spares. The opposing contact centers are 16 mm apart in the board design. The locating holes and button travel still need a physical fit check. [FunnyPlaying](https://funnyplaying.com/products/gbc-replacement-silicone-pads) |
+| D-pad and ABXY membranes | 2 FunnyPlaying GBC replacement silicone pad sets | Use the single four-way D-pad membrane from each set, one per cluster. The A/B and Start/Select pieces are spares. The opposing contact centers are 16 mm apart in the board design. The repair model gives a 5.5 mm center hole. Verify that the purchased membrane lies flat over the 5 mm Pi screw head and that the locating holes and button travel match. [FunnyPlaying](https://funnyplaying.com/products/gbc-replacement-silicone-pads) |
 | Computer, J1 | 1 Raspberry Pi Zero 2 W, without headers | Mount on the back, component side out. [Raspberry Pi](https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/) |
 | Pi header | 1 Samtec TSW-120-07-T-D | Straight, tin-plated, 2 × 20, 2.54 mm pitch. Place the insulator against the back of the main board, short posts through that board, and long pins through the Pi. Trim the front ends to 0.3 mm and cover with polyimide tape. Check the fit before soldering. [Header and dimensions](https://www.digikey.com/en/products/detail/samtec-inc/TSW-120-07-T-D/1101557) |
 | Pi standoffs | 4 Harwin R25-1000502 | M2.5 female-female, nickel-plated brass, 5 mm high and 5 mm across flats. Fit one between the boards at each Pi mounting hole. [Harwin](https://www.harwin.com/products/R25-1000502) |
@@ -84,7 +84,7 @@ Leave J1, J2, J5, J6, and SW2 unpopulated at the shop. SW10 to SW13 are exposed 
 | Case and buttons | 12 loose prints from 7 STL files | Order 1 front shell, 1 back shell, 1 D-pad, 4 ABXY caps, 2 Start/Select caps, 1 power cap, and 2 shoulders. Quote the print process, wall thickness, and shell and button clearance with the shop before ordering. [Print files and assembly](../case/) |
 | Case hardware | 4 M2 × 12 mm DIN 912 socket-head screws and 4 CNC Kitchen M2 × 3 mm heat-set inserts | The inserts measure 3.6 mm across the knurls and take a 3.2 mm bore. Agree on the installation method for the shop's print material. CNC Kitchen sells 100 inserts per pack. [Inserts](https://cnckitchen.store/products/heat-set-insert-m2-x-3-100-pieces) · [Bore drawing](https://cnckitchen.com/s/CNCKitchen_Heat-Set-Insert-Dimensions-and-Design-Guidelines.pdf#page=2) |
 | Display lens | 1 laser-cut, 0.5 mm clear acrylic or polycarbonate | Cut 71.2 × 55.0 mm with 1.7 mm corner radii. Use the cutter drawing from the same revision as the front shell. [Lens cutting file](../case/lens.dxf) |
-| LCD shims | 4 rigid insulating strips | Each measures 8 × 2.5 mm and stands 1 mm high including adhesive. They support the panel clear of the header and screw heads. |
+| LCD shims | 4 rigid insulating strips | Cut four 8 × 2.5 mm supports from insulating polystyrene sheet. With the panel's 0.15 mm back tape under each support, use nominal 0.75 mm sheet and 0.10 mm mounting tape for a 1.0 mm installed stack. If the tape layout differs, adjust the shim stack to keep the same height. [Evergreen 9030 sheet](https://evergreenscalemodels.com/products/9030-030-75mm-plain-opaque-white-polystyrene-sheet) |
 | Adhesives | 1 set | Closed-cell foam gasket sized to the assembled gap (0.6 mm compressed in CAD), thin lens tape, polyimide tape for the header, adhesive for each speaker, and a cell mounting pad. Measure the LCD stack before cutting the gasket. |
 | Storage | 1 microSD card | Class 10, 32 GB or larger. Install the Pi software before closing the case. [Software status](../software/) |
 

@@ -99,7 +99,7 @@ class Switches(unittest.TestCase):
 class Lcd(unittest.TestCase):
     def test_non_touch_panel_and_asymmetric_active_area(self):
         # The STP0320A1 drawing gives the panel and active area in portrait. In J2's frame
-        # the origin is the middle of the folded contacts, 16.66 mm from the short edge.
+        # the drawing places the flat-fold contact midpoint 16.66 mm from the short edge.
         lcd = shape('LCD_3.2in_ILI9341_StandIn.step')
         panel = [s for s in lcd.Solids() if s.BoundingBox().zmin >= 0.499]
         bb = cq.Compound.makeCompound(panel).BoundingBox()
@@ -115,7 +115,8 @@ class Lcd(unittest.TestCase):
         lcd = shape('LCD_3.2in_ILI9341_StandIn.step')
         self.assertTrue(inside(lcd, 0, -16.7, 0.4))
         for x in (-6.8, 6.8):
-            self.assertTrue(inside(lcd, x, 0, 0.08))
+            self.assertTrue(inside(lcd, x, -1.0, 0.08))
+            self.assertFalse(inside(lcd, x, 0.5, 0.08))
         self.assertFalse(inside(lcd, 0, -8, -0.1))
 
     def test_clears_the_trimmed_header_pins(self):

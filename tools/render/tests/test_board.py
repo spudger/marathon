@@ -124,7 +124,14 @@ class DisplayAndControls(unittest.TestCase):
             at = re.search(r'\(at ([^)]*)\)', pad)
             x, y = map(float, at[1].split()[:2])
             self.assertAlmostEqual(x, (index - 8.5) * 0.8)
-            self.assertEqual(y, 0)
+            length = float(re.search(r'\(size 0.45 ([0-9.]+)\)', pad)[1])
+            # On-board +x points toward the flex exit. Check the full contact
+            # length with 0 to 2 mm of reach lost to the drop and bend.
+            left, right = 122.04 + y - length / 2, 122.04 + y + length / 2
+            for loss in (0, 1, 2):
+                tip = 138.70 - 17.76 + loss
+                self.assertLessEqual(left, tip - 0.20)
+                self.assertGreaterEqual(right, tip + 0.20 + 2.50)
 
     def test_manual_lcd_assembly(self):
         fp = footprint('J2')

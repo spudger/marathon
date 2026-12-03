@@ -100,7 +100,7 @@ def ss12f15():
 def lcd():
     """Surenoo Z320IT010, non-touch. Page 4 specifies a 2.40 mm maximum without tape.
 
-    J2's origin is the midpoint of the folded contacts. Local +y points into the screen from
+    J2's origin is the contact midpoint in the supplier's flat-fold drawing. Local +y points into the screen from
     the short edge. Board placement rotates the portrait screen counterclockwise. The stack
     starts on 1 mm insulating shims above the Pi screw heads. Flex bend radius and sheet
     thickness are estimates.
@@ -111,9 +111,11 @@ def lcd():
     active = box(-24.96, 23.64, -7.41, 57.39, top - 0.05, top)
     glass = box(x0, x1, y0, y1, 3.0, top).cut(active)
     # The flex wraps the short edge and narrows to a 15.60 mm tongue at the solder land.
-    flex = box(-11.62, 19.19, y0 - 0.25, y0, 0, z0 + 0.6)
-    flex = flex.union(box(-11.62, 19.19, y0 - 0.25, -4.2, 0, 0.12))
-    flex = flex.union(box(-7.8, 7.8, -4.2, 1.1, 0, 0.12))
+    # Reserve a 1 mm bend envelope. The nominal board drop consumes 1 mm of reach.
+    tip = 1.1 - z0
+    flex = box(-11.62, 19.19, y0 - 1.0, y0, 0, z0 + 0.6)
+    flex = flex.union(box(-11.62, 19.19, y0 - 1.0, tip - 5.3, 0, 0.12))
+    flex = flex.union(box(-7.8, 7.8, tip - 5.3, tip, 0, 0.12))
     parts = [(box(x0, x1, y0, y1, z0, 3.0), PANEL_BACK), (glass, GLASS),
              (active, SCREEN), (flex, FLEX)]
     return assembly('LCD_3.2in_ILI9341_StandIn', parts)

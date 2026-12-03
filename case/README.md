@@ -13,7 +13,7 @@ This assembly has been modeled but has yet to be printed. The screen dimensions 
 | `case.py` | Builds every part from the board's positions and writes `step/` and `stl/` |
 | `board.py` | Reads the outline, case holes, and part positions from `pcb/marathon.kicad_pcb`, and exports the board's 3D models through `kicad-cli` |
 | `render.py` | Writes `renders/` |
-| `step/marathon-case.step` | The whole assembly, for FreeCAD or any CAD tool |
+| `step/marathon-case.step` | Case parts, membranes, lens, shims, and speaker envelopes for FreeCAD or any STEP viewer |
 | `stl/` | One STL per printed part, standing in its print orientation |
 | `renders/` | The assembled case from the front and back, an exploded view, a section, and a 1280 x 640 social preview |
 
@@ -62,11 +62,11 @@ Quote these as separate nylon parts made by selective laser sintering (SLS). PCB
 
 The [purchasing list](../bom/) gives quantities and part numbers. The lens is a separate clear sheet, 71.2 × 55.0 × 0.5 mm with 1.7 mm corner radii. The [cutting outline](lens.dxf) uses millimeters. The 71.8 × 55.6 mm pocket in the front shell allows 0.3 mm per edge.
 
-1. Install the four M2 inserts in the front shell. Dry-fit both shells around the bare board. Check the USB plug, mute actuator, speakers, battery plug, and wire bends before applying adhesive.
+1. Install the four M2 inserts in the front shell. Dry-fit both shells around the bare board. Inspect the four USB-C shield-leg solder joints on the delivered board. Check the USB plug, mute actuator, speakers, battery plug, and wire bends before applying adhesive.
 2. Check the board's power rails before soldering the Pi. Before the first charge, verify charge voltage and current with a battery simulator that can absorb charge current. Use the specified resistors to check the temperature input and its open- and short-circuit behavior. See the [power checks](../planning/specs/011-POWER-DESIGN.md#finish-condition).
 3. Secure the Pi on its four 5 mm spacers. Solder the header through both boards. Trim its front ends to about 0.3 mm, inspect and insulate the joints with polyimide tape, and check that the Pi boots. The screen covers these joints once fitted.
-4. Check pin 1 and solder the display flex while the joint is accessible. The flex exits the right short edge of the panel and folds underneath it toward the solder pads. Keep a smooth bend. Rest the panel frame on four 8 × 2.5 mm insulating strips near its corners. Their installed height, including adhesive, is 1.0 mm. Check clearance over the taped header and screw heads.
-5. Solder the mute switch and speaker leads. Test the display and sound with the board accessible. Dry-fit the lens, gasket, caps, and membranes. Use one GBC D-pad membrane for each cluster. Place them over the locating posts, and check that each button presses and releases freely.
+4. Dry-fit the panel over its supports and center the active area in the window. Check that all 18 flex contacts overlap the pads with a relaxed bend. Mark the flex position, check pin 1, and solder with the panel supported clear of the joint. The flex exits the right short edge of the panel and folds underneath it toward the solder pads. Keep a smooth bend. Rest the panel frame on four 8 × 2.5 mm insulating strips near its corners. Leave the factory back tape in place and count its thickness wherever it sits on a support. All layers between frame and board total 1.0 mm. Check clearance over the taped header and screw heads.
+5. Solder the mute switch and speaker leads. Test the display and sound with the board accessible. Dry-fit the lens, gasket, caps, and membranes. Use one GBC D-pad membrane for each cluster. Check that the D-pad membrane sits flat around the Pi screw head, both membranes seat on their locating posts, and each button presses and releases freely.
 6. Tape the lens into its pocket. Place nominal 1 mm compressible foam around the glass, outside the window. The modeled gap is 0.6 mm. Seat the speakers facing the grilles and secure the cell after confirming its wiring and ratings.
 7. Fit the board into the front shell USB-C first. Route the wires clear of the buttons and screw bosses. Fit the back with four M2 × 12 mm screws. With the case closed, test the screen, speakers, buttons, and ports again.
 

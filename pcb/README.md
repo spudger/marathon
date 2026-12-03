@@ -12,7 +12,7 @@ KiCad 10 project for the Marathon main board. Open `marathon.kicad_pro`. The sch
 - 13 test pads (TP1 to TP13) on the back, labeled with their net names, outside the Pi, the microSD card's overhang, the battery and the antenna areas.
 - The `PI_ANTENNA_KEEPOUT` rule area keeps tracks, vias, pads and pours off both layers under the Pi Zero 2 W's antenna, plus 5 mm on three sides and 4.2 mm on the left. The antenna sits on the Pi's edge opposite the GPIO header, between the mini-HDMI and USB data ports.
 - U2 (PCM5102A) and U3 (PAM8403) use their library footprints flipped to the back, so their pin order matches the parts (fixed 2026-11-06). Their capacitors moved with them, and each bypass capacitor sits at the pin the schematic names.
-- The LCD flex uses 18 hand-solder pads at 0.8 mm pitch on the right short edge of the folded display. The membrane contacts are spaced 16 mm between opposite buttons. Footprints named `PROVISIONAL` still need checking against the real parts. The Alps switch footprints follow Alps' published land patterns.
+- J2 has 18 hand-solder pads, 0.45 × 5.10 mm on 0.8 mm pitch. Their length covers up to 2 mm less flex reach than the flat-fold drawing. Check overlap and access for the iron with the actual panel in the window. The membrane contacts are spaced 16 mm between opposite buttons. The five Alps switches use published land patterns. Their footprint names retain `PROVISIONAL` until the first physical fit check.
 - `marathon.kicad_dru` allows 0.12 mm clearance inside the U5 (SOT-563) and U6 (TSOT-23-8) courtyards, whose stock land patterns put pads 0.15 mm apart.
 - The BQ25616 uses a project copy of KiCad's RTW footprint with four 0.3 mm vias in the exposed pad, the board's minimum drill.
 - The stackup sets a black solder mask and an ENIG finish on the 1.0 mm board.
@@ -58,5 +58,8 @@ kicad-cli sch export bom --fields Reference,QUANTITY,Value,Footprint,Manufacture
 kicad-cli pcb export pos --format csv --side both --units mm --smd-only \
   -o "$work/positions.csv" pcb/marathon.kicad_pcb &&
 python3 bom/export_assembly.py "$work/schematic.csv" "$work/positions.csv" > "$work/board-assembly.csv" &&
-cp "$work/board-assembly.csv" bom/board-assembly.csv
+cp "$work/board-assembly.csv" bom/board-assembly.csv &&
+printf 'Placement file for this revision: %s/positions.csv\n' "$work"
 ```
+
+Keep `positions.csv` with the Gerbers, drills, and factory BOM when releasing the board. Use the shop's placement preview to confirm pin 1, polarity, side, and rotation against the assembly drawing.

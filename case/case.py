@@ -72,7 +72,7 @@ SPEAKERS = {'speaker-l': (48, 82), 'speaker-r': (150, 80)}
 RING_IN, RING_WALL, RING_BOTTOM = 7.7, 1.0, 2.5
 GRILLE_HOLE_R, GRILLE_PITCH, GRILLE_R = 0.6, 2.3, 5.5
 
-# The non-touch Z320IT010, in board axes from the center of the folded FPC contacts.
+# The non-touch Z320IT010, in board axes from the contact midpoint in the panel's flat-fold drawing.
 ACTIVE = (-57.39, 7.41, -23.64, 24.96)
 GLASS_OUTLINE = (-60.74, 16.66, -26.34, 27.66)
 WINDOW_GROW, POCKET_GROW, LENS_GAP = 0.5, 3.0, 0.3
@@ -224,7 +224,7 @@ def pad(center, dome_pts):
 
 
 def posts(center):
-    """The shoulder captures the rim. Its pilot passes into the hole and stops above the board."""
+    """Each post seats the membrane rim. Its narrow tip enters the hole and stops above the board."""
     cx, cy = center
     posts = cq.Workplane()
     for dx, dy in PAD_HOLES:
@@ -336,7 +336,6 @@ def back_shell(pcb, outline):
     shell = shell.union(rbox(ux - tab, ux + tab,
                              pcb.y1 + CLEAR, pcb.y1 + CLEAR + WALL,
                              -SKIRT - SKIRT_GAP - 0.1, USB_TAB_TOP))
-    shell = shell.cut(usb_pocket(pcb))
     return solid(shell.cut(usb_pocket(pcb)).clean())
 
 
