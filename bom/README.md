@@ -1,98 +1,102 @@
-# Marathon - Bill of Materials
+# Marathon bill of materials
 
-Prototype work also uses a standard breadboard, jumper wires, and tactile push buttons for GPIO testing. These are commodity items and are not listed as line items below.
+Quantities are for one handheld. Order a populated two-sided PCB, loose printed parts, and the items in the home assembly list. The shop fits the 69 surface-mount parts in the next three tables, six on the front and 63 on the back. Download the [factory BOM](board-assembly.csv). Match the quote and placement files to the same revision of the [KiCad design](../pcb/) before fabrication.
 
----
+## Board assembly
 
-## 1. Compute
+The catalog links identify parts for the quote. PCBWay can source by manufacturer part number. Its stock, setup charges, and minimum order quantities need a quote.
 
-| Component | Spec | Est. Cost | Notes |
-|-----------|------|-----------|-------|
-| Raspberry Pi Zero 2 W | ARM Cortex-A53, WiFi/BT | ~$15 | No-headers variant recommended for the final PCB. The Pi mounts on the back of the board on 5 mm M2.5 nylon standoffs, joined by a 2x20 strip of long-tail header pins soldered through both boards. The WH (with headers) is fine for breadboard prototyping, but its header would have to come off first. |
+| Ref | Qty | Function and footprint | Manufacturer part number | Distributor |
+| --- | ---: | --- | --- | --- |
+| B1 | 1 | Battery socket, right-angle JST PH, three pins, 2 mm pitch, SMT | JST S3B-PH-SM4-TB(LF)(SN) | [C265101](https://jlcpcb.com/partdetail/C265101) |
+| J4 | 1 | Power-only USB-C, six contacts, top mount | GCT USB4125-GF-A-0190 | [C5246813](https://jlcpcb.com/partdetail/C5246813) |
+| U2 | 1 | Stereo DAC, TSSOP-20 | TI PCM5102APWR | [C107671](https://jlcpcb.com/partdetail/C107671) |
+| U3 | 1 | Stereo amplifier, narrow SOIC-16 | Slkor PAM8403 | [C5122557](https://jlcpcb.com/partdetail/C5122557) |
+| U4 | 1 | Charger, RTW WQFN-24 with exposed pad | TI BQ25616RTWR | [C2866447](https://jlcpcb.com/partdetail/C2866447) |
+| U5 | 1 | 5 V boost converter, SOT-563 | TI TPS61023DRLR | [C919459](https://jlcpcb.com/partdetail/C919459) |
+| U6 | 1 | Power key controller, TSOT-23-8, active-high enable | Analog Devices LTC2954CTS8-1#TRPBF | [C683782](https://jlcpcb.com/partdetail/C683782) |
+| U7 | 1 | Battery gauge, TDFN-8 with exposed pad | Analog Devices MAX17048G+T10 | [C2682616](https://jlcpcb.com/partdetail/C2682616) |
+| Q1 | 1 | Backlight switch, SOT-23 | Alpha & Omega AO3400A | [C20917](https://jlcpcb.com/partdetail/C20917) |
+| L1 | 1 | Boost, 1 µH shielded, Coilcraft XAL4020 footprint | Coilcraft XAL4020-102MEC | [C4555951](https://jlcpcb.com/partdetail/C4555951) |
+| L2 | 1 | Charger, 1 µH shielded, 1008, 1.2 mm high | TDK TFM252012ALMA1R0MTAA | [C404802](https://jlcpcb.com/partdetail/C404802) |
+| SW1, SW18, SW19 | 3 | Power, Start, Select. Top-push, 3.5 × 3.2 × 1.8 mm | Alps Alpine SKTHACE010 | [C341729](https://jlcpcb.com/partdetail/C341729) · [DigiKey cut tape](https://www.digikey.com/en/products/detail/alps-alpine/SKTHACE010/26519639) |
+| SW20, SW21 | 2 | L and R shoulders. Side-push, 3.5 × 3.55 × 1.25 mm | Alps Alpine SKSCLDE010 | [C115362](https://jlcpcb.com/partdetail/C115362) · [DigiKey cut tape](https://www.digikey.com/en/products/detail/alps-alpine/SKSCLDE010/19529125) |
 
-## 2. Power
+L1 needs at least 4.5 A saturation current. Coilcraft specifies 8.7 A typical at a 30% inductance drop and 14.6 mΩ maximum DC resistance for this part. TDK specifies 4.2 A minimum at a 30% drop for L2. Confirm the proposed L1 in the shop's quote. [Coilcraft](https://www.coilcraft.com/en-us/products/power/shielded-inductors/molded-inductor/xal/xal40xx/xal4020-102/) · [TDK](https://product.tdk.com/en/search/inductor/inductor/smd/info?part_no=TFM252012ALMA1R0MTAA)
 
-| Component | Spec | Est. Cost | Notes |
-|-----------|------|-----------|-------|
-| IP5306 breakout board (prototype) | 5V 2A boost + LiPo charger + load sharing | $10 (10-pack) | Outputs 5.1V. No USB port on this board variant; USB-C cable soldered directly to VIN/GND. Auto-shuts down with no load, auto-starts when Pi draws current. Play-while-charging confirmed. |
-| Charger (final PCB) | TI BQ25616RTWR, WQFN-24 4 x 4 mm, LCSC C2866447 | ~$2 | Switching charger with power path. Resistor-set 0.9 A charge (0.96 A worst case), about 1.4 A input limit, 4.2 V charge voltage, charging only between 0 °C and 45 °C. Nothing about charging depends on software. |
-| Boost (final PCB) | TI TPS61023DRLR, SOT-563, LCSC C919459 | <$0.50 | SYS to 5V_SYS at 5.06 V. Its enable pin is the power switch; the output is fully disconnected when off. |
-| Power key controller (final PCB) | Analog Devices LTC2954CTS8-1, TSOT-23-8, LCSC C683782 | ~$6.70 | Hold the key about 1 s to turn on. A press of 0.5 to 6 s asks Linux to shut down (INT on GPIO7); Linux cuts power at the end through KILL on GPIO15. A hold of 6.8 to 14.5 s forces power off. |
-| Fuel gauge (final PCB) | Analog Devices MAX17048G+T10, TDFN-8 2 x 2 mm, LCSC C2682616 | ~$1.50 | Battery percentage over I2C (0x36) on GPIO2/GPIO3. Powered from the cell. |
-| LiPo Battery (prototype) | 3.7V 500mAh, 702540, JST-PH 2.0 | $7.09 | Soldered directly to IP5306 BAT/GND pads. Charges from wall USB charger (MacBook USB was unreliable for charging). |
-| LiPo Battery (final) | 3.7V, about 4000 mAh, 105060 class, about 10 mm thick | ~$7-10 | The PCB reserves 67 x 59 mm on the back for a cell up to 57 x 65 mm with its protection board (`planning/specs/022-BATTERY-SPACE.md`). Provisional pick, until it passes the spec's arrival checks: Bihuade 105063, 4000 mAh, with the JST-PH 3-pin NTC option (about $9.90, https://bihuade.com/products/37v-105063-4000mah). Fallback: the Bihuade 105060, 3500 mAh, with the same option and 3 mm shorter, for about 3.6 hours of heavy play instead of 4.2. The cell must charge at 1.0 A or more, discharge 2 A continuously, have a protection board that trips above 3 A, charge to 4.2 V (not a 4.35 V cell), and carry a 10k B3435 NTC on a third wire. If its NTC is a different type, tape a Semitec 103AT-2 (DigiKey 4316-103AT-2-ND, $0.68) to the cell's edge and wire that instead. |
-| USB-C connector (final PCB) | GCT USB4125-GF-A-0190, six-contact, power only, LCSC C5246813 | <$1 | 5.1k pulldowns on CC1 and CC2 so C-to-C chargers supply 5V. No USB data lines. |
-| Battery connector (final PCB) | JST S3B-PH-SM4-TB(LF)(SN), PH 2.0 mm 3-pin right-angle SMT, LCSC C265101 | <$0.50 | Pin 1 BAT+, pin 2 NTC, pin 3 GND. JST-PH cells don't share one pin order, so check the chosen cell's drawing before ordering. With no NTC connected the charger reads cold and won't charge. B1 opens toward the board's top edge (spec 022); when the cell arrives, check that its mated plug and the bend in its wires fit in the free area above B1. |
+### Capacitors
 
-**Why not the IP5306 on the final board**: it charges at a fixed 2.1 A, more than thin cells allow, has no battery temperature input, and can't power off after Linux halts. The prototype still uses the IP5306 breakout. The design is in [`planning/specs/011-POWER-DESIGN.md`](../planning/specs/011-POWER-DESIGN.md).
+Package sizes are imperial. These are parts to quote for the schematic values. Before accepting the quote, check the effective capacitance at each charger and boost rail's operating voltage, including any substitutions.
 
-## 3. Display
+| References | Qty | Value and package | Manufacturer part number | Distributor |
+| --- | ---: | --- | --- | --- |
+| C1, C21 | 2 | 1 µF, 25 V X7R, 0805 | Murata GRM21BR71E105KA99L | [C77080](https://jlcpcb.com/partdetail/C77080) |
+| C2, C3, C4, C5, C6 | 5 | 22 µF, 25 V X5R, 0805 | Murata GRM21BR61E226ME44L | [C86816](https://jlcpcb.com/partdetail/C86816) |
+| C10, C11 | 2 | 2.2 µF, 10 V X5R, 0402 | Murata GRM155R61A225KE95D | [C77002](https://jlcpcb.com/partdetail/C77002) |
+| C12, C13, C23, C24, C35, C36 | 6 | 0.1 µF, 16 V X7R, 0402 | Murata GRM155R71C104KA88D | [C71629](https://jlcpcb.com/partdetail/C71629) |
+| C14, C27 | 2 | 10 µF, 10 V X5R, 0603 | Murata GRM188R61A106KE69D | [C77044](https://jlcpcb.com/partdetail/C77044) |
+| C15, C16 | 2 | 2.2 nF, 50 V C0G, 0603 | Murata GRM1885C1H222JA01D | [C77033](https://jlcpcb.com/partdetail/C77033) |
+| C17, C18 | 2 | 0.47 µF, 16 V X7R, 0603 | Murata GRM188R71C474KA88D | [DigiKey](https://www.digikey.com/en/products/detail/murata-electronics/GRM188R71C474KA88D/702836) |
+| C20, C25, C26 | 3 | 1 µF, 16 V X7R, 0603 | Murata GRM188R71C105KE15D | [C77049](https://jlcpcb.com/partdetail/C77049) |
+| C22 | 1 | 220 µF, 10 V polarized polymer, 7343, 2.8 mm high | Panasonic 10TPE220ML | [C147767](https://jlcpcb.com/partdetail/C147767) |
+| C28, C31 | 2 | 10 µF, 16 V X5R, 0805 | Murata GRM21BR61C106KE15L | [C77075](https://jlcpcb.com/partdetail/C77075) |
+| C29 | 1 | 4.7 µF, 10 V X5R, 0603 | Murata GRM188R61A475KE15D | [C71633](https://jlcpcb.com/partdetail/C71633) |
+| C30 | 1 | 47 nF, 16 V X7R, 0402 | Murata GRM155R71C473KA01D | [C77012](https://jlcpcb.com/partdetail/C77012) |
+| C32 | 1 | 220 pF, 50 V C0G, 0402 | Murata GRM1555C1H221JA01D | [C71693](https://jlcpcb.com/partdetail/C71693) |
+| C33 | 1 | 0.15 µF, 50 V X7R, 10%, 0603 | Murata GRM188R71H154KAC4D | [DigiKey](https://www.digikey.com/en/products/detail/murata-electronics/GRM188R71H154KAC4D/7363314) |
+| C34 | 1 | 1.5 µF, 6.3 V X7R, 10%, 0603 | TDK CGA3E1X7R0J155K080AC | [DigiKey](https://www.digikey.com/en/products/detail/tdk-corporation/CGA3E1X7R0J155K080AC/3949806) |
 
-| Component | Spec | Est. Cost | Notes |
-|-----------|------|-----------|-------|
-| ILI9341 3.2" SPI LCD (prototype) | 240x320, SPI, 14-pin breakout module with header pins | $7.60 | 14-pin header (9 used + 5 touch pins unused). Driven by fbcp-ili9341 over SPI. VCC on 3.3V, not 5V. Display resolution slightly blurry (640x480 scaled to 320x240); fixable by tuning HDMI config. |
-| ILI9341 3.2" SPI LCD (bare screen only) | 240x320, SPI, 18-pin FPC ribbon, no adapter board | ~$7 | For final PCB. FPC ribbon solders directly to pads on custom board. |
+### Resistors
 
-## 4. Audio
+The 0603 parts are 1%, 0.1 W. R30 needs at least 0.5 W for the LCD backlight. The 30 Ω part gives about 65 mA at a 5.06 V supply and a 3.1 V LED drop. Measure at full brightness on the assembled board. E-Ya specifies at most 90 mA total backlight current. [E-Ya pin table and current limit](https://www.eya-display.com/wp-content/uploads/2024/06/%E8%AF%A6%E6%83%85_07-33.jpg) · [Surenoo panel drawing](https://surenoo.tech/download/04_STP/0320/STP0320A1-240320.pdf#page=4)
 
-| Component | Spec | Est. Cost | Notes |
-|-----------|------|-----------|-------|
-| PCM5102A DAC breakout (prototype) | I2S input, line-level output, 11-pin left + 3-pin right (R/G/L) | ~$2 | Config pins: FLT, DMP, FMT, SCL to GND; XMT to 5V (unmute). I2S via `dtoverlay=hifiberry-dac`. L/R audio outputs soldered directly to PAM8403. |
-| PCM5102A IC (final PCB) | TI PCM5102APWR, TSSOP-20 (6.5 x 4.4 mm), LCSC C107671 | <$2 | Bare chip on the final PCB, all supplies on 3.3V. Eliminates the bulky breakout board. JLCPCB assembly. |
-| PAM8403 amp breakout (prototype) | Class-D stereo, 3W per channel | ~$3.55 (5-pack) | Input pins labeled L/G/R (note: "R" may look like "B" on silkscreen). PCM5102A L/R outputs soldered directly to PAM8403 L/R inputs, G to G. POWER+ to 5V, POWER- to GND. |
-| PAM8403 IC (final PCB) | Slkor PAM8403, SOP-16 (9.9 x 3.9 mm), LCSC C5122557 | <$1 | Bare chip on the final PCB. Slkor part used because the Diodes Inc. original is NRND/EOL. JLCPCB assembly. |
-| Speakers (x2) | 8 ohm, 1W, 15mm, pre-wired | $2.87 | Both channels verified working in prototype. Connected to PAM8403 LOUT+/-, ROUT+/-. |
-| Mute switch | SPDT slide switch (SS12F15-G5), through-hole | <$1 | Bottom-right edge of the PCB. Drives the PAM8403 SHDN/MUTE pins: 5V plays, GND mutes. The amp stays powered. Fine volume control handled via RetroPie software. |
+| References | Qty | Value and package | Manufacturer part number | Distributor |
+| --- | ---: | --- | --- | --- |
+| R1, R2 | 2 | 5.1 kΩ, 0603 | Yageo RC0603FR-075K1L | [C105580](https://jlcpcb.com/partdetail/C105580) |
+| R10, R11, R14, R15 | 4 | 470 Ω, 0603 | Yageo RC0603FR-07470RL | [C114669](https://jlcpcb.com/partdetail/C114669) |
+| R12, R13 | 2 | 8.2 kΩ, 0603 | Yageo RC0603FR-078K2L | [C114637](https://jlcpcb.com/partdetail/C114637) |
+| R20, R37, R42 | 3 | 100 kΩ, 0603 | Yageo RC0603FR-07100KL | [C14675](https://jlcpcb.com/partdetail/C14675) |
+| R30 | 1 | 30 Ω, 1%, 0.66 W, 1206 | Panasonic ERJ-P08F30R0V | [DigiKey](https://www.digikey.com/en/products/detail/panasonic-industry/ERJ-P08F30R0V/9812881) |
+| R32 | 1 | 750 Ω, 0603 | Yageo RC0603FR-07750RL | [C114635](https://jlcpcb.com/partdetail/C114635) |
+| R33 | 1 | 340 Ω, 0603 | Yageo RC0603FR-07340RL | [DigiKey](https://www.digikey.com/en/products/detail/yageo/RC0603FR-07340RL/730117) |
+| R34 | 1 | 5.23 kΩ, 0603 | Yageo RC0603FR-075K23L | [C185317](https://jlcpcb.com/partdetail/C185317) |
+| R35 | 1 | 30.9 kΩ, 0603 | Yageo RC0603FR-0730K9L | [C137744](https://jlcpcb.com/partdetail/C137744) |
+| R36 | 1 | 750 kΩ, 0603 | Yageo RC0603FR-07750KL | [C137684](https://jlcpcb.com/partdetail/C137684) |
+| R38 | 1 | 1 MΩ, 0603 | Yageo RC0603FR-071ML | [C105578](https://jlcpcb.com/partdetail/C105578) |
+| R39, R40 | 2 | 10 kΩ, 0603 | Yageo RC0603FR-0710KL | [C98220](https://jlcpcb.com/partdetail/C98220) |
+| R41 | 1 | 100 Ω, 0603 | Yageo RC0603FR-07100RL | [C105588](https://jlcpcb.com/partdetail/C105588) |
 
-**No headphone jack** - Bluetooth audio available via Pi Zero 2W's BT 4.2 for private listening. Speakers are the primary audio output. Note: BT audio has latency (~100-300ms), fine for passive games but not ideal for timing-sensitive gameplay.
+## Parts for home assembly
 
-**Audio chain**: Pi (I2S) → PCM5102A (DAC) → PAM8403 (amp) → Speakers. The mute switch holds the amp in shutdown.
+Leave J1, J2, J5, J6, and SW2 unpopulated at the shop. SW10 to SW13 are exposed gold D-pad contacts. SW14 to SW17 are the ABXY contacts. The board already includes these contacts, H1 to H4 mounting holes, and TP1 to TP13 test pads. BT1 marks the cell envelope in CAD.
 
-## 5. Buttons / Input
+| Part | Buy for one handheld | Order details |
+| --- | --- | --- |
+| Display, J2 | 1 bare Z320IT010 | Choose **non-touch, ILI9341**, 240 × 320, four-wire SPI, 18 solder contacts on 0.8 mm pitch. Other Z320IT010 variants use an ST7789V controller or add a touch layer. Match page 4 of the Surenoo STP0320A1-240320 drawing to the seller's flex before ordering. Solder the flex at home. [Retail listing](https://www.alibaba.com/pla/Z320IT010_1600107703929.html) · [Variants](https://www.eya-display.com/z320it010/) · [Drawing](https://surenoo.tech/download/04_STP/0320/STP0320A1-240320.pdf#page=4) |
+| D-pad and ABXY membranes | 2 FunnyPlaying GBC replacement silicone pad sets | Use the single four-way D-pad membrane from each set, one per cluster. The A/B and Start/Select pieces are spares. The opposing contact centers are 16 mm apart in the board design. The locating holes and button travel still need a physical fit check. [FunnyPlaying](https://funnyplaying.com/products/gbc-replacement-silicone-pads) |
+| Computer, J1 | 1 Raspberry Pi Zero 2 W, without headers | Mount on the back, component side out. [Raspberry Pi](https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/) |
+| Pi header | 1 Samtec TSW-120-07-T-D | Straight, tin-plated, 2 × 20, 2.54 mm pitch. Place the insulator against the back of the main board, short posts through that board, and long pins through the Pi. Trim the front ends to 0.3 mm and cover with polyimide tape. Check the fit before soldering. [Header and dimensions](https://www.digikey.com/en/products/detail/samtec-inc/TSW-120-07-T-D/1101557) |
+| Pi standoffs | 4 Harwin R25-1000502 | M2.5 female-female, nickel-plated brass, 5 mm high and 5 mm across flats. Fit one between the boards at each Pi mounting hole. [Harwin](https://www.harwin.com/products/R25-1000502) |
+| Pi mounting screws | 8 NBK SEC-M2.5-3-TBZ | M2.5 × 3 mm with a 5 mm diameter, 0.6 mm high head. Fit one from each end of each standoff. One front head sits below the D-pad pivot. NBK lists a 50-piece pack at $29.62. [NBK](https://www.nbk1560.com/en-US/products/specialscrew/nedzicom/lowsmallheadscrew/SEC-TBZ/SEC-M2.5-TBZ/) |
+| SW2 | 1 SS12F15-G5 through-hole SPDT slide switch | Check the existing switch's pin pattern, actuator height, and travel against the case before ordering a replacement. |
+| J5, J6 | 2 prewired speakers, 8 Ω, 1 W, 15 mm diameter | Solder each speaker's pair of leads to its board pads. The case assumes 4 mm depth. Confirm the speaker part number and dimensions before the print order. |
+| Battery | 1 protected single-cell LiPo pouch pack, 3.7 V nominal and 4.2 V fully charged with a mating three-wire PH plug | Provisional Bihuade 105063, 4,000 mAh, with the **JST PH 2.0 mm 3 Pin NTC** option. Confirm at least 1 A charging, 2 A continuous discharge, protection trip above 3 A, and a pack no larger than 57 × 65 mm including the protection board. The case allows 11.3 mm for the installed stack, including tape and clearance. Verify wire order at B1 (1 BAT+, 2 NTC, 3 GND), 10 kΩ B3435 temperature sensor, and plug clearance. A 103AT-2 is the specified external sensor if needed. The 3,500 mAh 105060 fallback needs the same checks and gives less runtime. [105063](https://bihuade.com/products/37v-105063-4000mah) · [Battery fit and acceptance checks](../planning/specs/022-BATTERY-SPACE.md) |
+| Case and buttons | 12 loose prints from 7 STL files | Order 1 front shell, 1 back shell, 1 D-pad, 4 ABXY caps, 2 Start/Select caps, 1 power cap, and 2 shoulders. Quote the print process, wall thickness, and shell and button clearance with the shop before ordering. [Print files and assembly](../case/) |
+| Case hardware | 4 M2 × 12 mm DIN 912 socket-head screws and 4 CNC Kitchen M2 × 3 mm heat-set inserts | The inserts measure 3.6 mm across the knurls and take a 3.2 mm bore. Agree on the installation method for the shop's print material. CNC Kitchen sells 100 inserts per pack. [Inserts](https://cnckitchen.store/products/heat-set-insert-m2-x-3-100-pieces) · [Bore drawing](https://cnckitchen.com/s/CNCKitchen_Heat-Set-Insert-Dimensions-and-Design-Guidelines.pdf#page=2) |
+| Display lens | 1 laser-cut, 0.5 mm clear acrylic or polycarbonate | Cut 71.2 × 55.0 mm with 1.7 mm corner radii. Use the cutter drawing from the same revision as the front shell. [Lens cutting file](../case/lens.dxf) |
+| LCD shims | 4 rigid insulating strips | Each measures 8 × 2.5 mm and stands 1 mm high including adhesive. They support the panel clear of the header and screw heads. |
+| Adhesives | 1 set | Closed-cell foam gasket sized to the assembled gap (0.6 mm compressed in CAD), thin lens tape, polyimide tape for the header, adhesive for each speaker, and a cell mounting pad. Measure the LCD stack before cutting the gasket. |
+| Storage | 1 microSD card | Class 10, 32 GB or larger. Install the Pi software before closing the case. [Software status](../software/) |
 
-| Component | Spec | Est. Cost | Notes |
-|-----------|------|-----------|-------|
-| Silicone membrane pads (x2) | Cross/diamond-shaped, 4-way conductive rubber, identical pads for D-pad and ABXY | ~$3-5 | Two identical cross-shaped pads needed (one for D-pad, one for ABXY). Options: generic cross pads, GBC D-pad pads, SNES-style pads, or DS-style pads. Buy pads first, then design PCB contact pad spacing to match. Search AliExpress: "conductive silicone rubber button pad cross". See also: [ZedLabz GBC pads](https://www.zedlabz.com/products/conductive-silicone-rubber-button-membrane-contact-pads-for-nintendo-game-boy-color-cgb-gbc-zedlabz), [AliExpress conductive silicone buttons](https://www.aliexpress.com/w/wholesale-conductive-silicone-rubber-button.html). |
-| SMD tactile switches (x3) | Alps Alpine SKTHACE010, 3.5 x 3.2 x 1.8 mm top-push | <$1 | Start, Select, and the power key. |
-| Side-push SMD switches (x2) | Alps Alpine SKSCLDE010, 3.5 x 3.55 x 1.25 mm | <$1 | L and R shoulders, on the top edge of the PCB. |
+## Cost and purchasing
 
-**All gameplay buttons are direct GPIO** - no I2C expander needed. Each button shorts its GPIO to ground (active low) using the Pi's internal pull-up resistors. There is no dedicated system/hotkey button; Select takes that role in EmulationStation. The power key (SW1) connects to the LTC2954 power key controller, which tells the Pi to shut down through GPIO7.
+The bare screen lists at $5.30 to $6.30 with a one-piece minimum. Two sets of membranes at $1.90 each cost $3.80. The two purchases together are **$9.10 to $10.10 before tax and shipping**. The battery listing shows about $9.90, pending confirmation of the three-wire variant. [Display](https://www.alibaba.com/pla/Z320IT010_1600107703929.html) · [Membranes](https://funnyplaying.com/products/gbc-replacement-silicone-pads) · [Cell](https://bihuade.com/products/37v-105063-4000mah)
 
-**D-pad and ABXY contacts** are 5 mm interdigitated copper pads on the PCB itself (ENIG finish, no solder paste). The rubber pill on the membrane bridges the two combs when pressed.
+For a whole-handheld price, add the populated board, outsourced prints, lens, Pi, mounting hardware, storage, and any remaining loose parts. Use a shop quote for the board and prints. Include assembly setup, minimum quantities, tax, and shipping before comparing totals.
 
-## 6. Passive Components (Final PCB)
+## Breadboard prototype
 
-| Component | Spec | Est. Cost | Notes |
-|-----------|------|-----------|-------|
-| R30 - Backlight resistor | 22 ohm, 0.5W, 1206 | <$0.10 | 5V to the backlight anode. About 86 mA through a 3.1V backlight. |
-| Q1 - Backlight switch | AO3400A N-MOSFET, SOT-23, LCSC C20917; R41 100 ohm gate, R42 100k pull-down | <$0.10 | Backlight cathodes to GND, PWM from GPIO13. Off until the Pi drives the pin. |
-| L1 - Boost inductor | 1 uH shielded, saturation current at least 4.5 A, low DCR, 4 x 4 mm molded (XAL4020 footprint) | <$1 | **Part number not chosen yet.** For the TPS61023. |
-| L2 - Charger inductor | 1 uH, TDK TFM252012ALMA1R0MTAA, 2.5 x 2.0 x 1.2 mm, LCSC C404802 | <$1 | For the BQ25616. |
-| Charger support | C1 1uF (VBUS), C27 10uF 10V 0603 (PMID), C28 10uF (SYS), C2 22uF (BAT), C29 4.7uF 10V (REGN), C30 47nF (BTST); R32 750R, R33 340R, R34 5.23k, R35 30.9k, all 1% | <$0.50 total | R32 sets the charge current, R33 the input limit, R34/R35 the 0 to 45 °C window. VSET, D+ and D- stay unconnected. |
-| Boost support | C31 10uF (VIN), C3-C6 22uF (5V out, 0805); R36 750k and R37 100k, 1%; C32 220pF | <$0.30 total | R36/R37 set 5.06 V. C32 is the feedforward capacitor the datasheet asks for above 40 uF of output capacitance. |
-| Power key support | C33 0.15uF and C34 1.5uF, X7R 10%; C35 0.1uF; R38 1M; R39/R40 10k | <$0.30 total | C33 sets the 1 s turn-on hold, C34 the forced-off hold. R38 pulls the boost enable to SYS; R39/R40 pull INT and KILL to 3V3. |
-| Fuel gauge support | C36 0.1uF | <$0.05 | VDD bypass at the gauge. |
-| PCM5102A support | C10/C11 2.2uF, C12/C13/C23/C24 0.1uF (0402), C14 10uF (0603) | <$0.30 total | Charge pump, VNEG, LDO, and one bypass capacitor at each supply pin. Config pins are strapped directly, no resistors. |
-| DAC output filter | R10/R11 470 ohm, C15/C16 2.2nF, R12/R13 8.2k, R14/R15 470 ohm, C17/C18 0.47uF, 0603 | <$0.30 total | Low-pass at about 154 kHz, a 25.3 dB attenuator (about 2.4 V peak per speaker at full scale with the amp's nominal 24 dB gain: 0.35 W sine, 0.70 W square wave), then AC coupling into the amp. |
-| PAM8403 support | R20 100k, C20 1uF (VREF), C21/C25/C26 1uF, C22 220uF 10V polymer (Panasonic 10TPE220ML, 7343, 2.8 mm tall, LCSC C147767) | <$1 total | R20 holds MUTE/SHDN low while SW2 moves. C21, C25 and C26 bypass each supply pin. C22 is bulk supply for the amp, low enough to sit beside the battery. |
-| USB-C CC resistors (x2) | R1/R2 5.1k ohm, 0603 | <$0.10 | Required for USB-C spec compliance. |
-
-LCSC part numbers for the passives are not chosen yet. Values come from the schematic in [`pcb/marathon.kicad_sch`](../pcb/marathon.kicad_sch).
-
-## 7. Mechanical / Case
-
-| Component | Spec | Est. Cost | Notes |
-|-----------|------|-----------|-------|
-| 3D printed case | Two shells and printed caps, PETG or PLA | ~$3 filament | First concept: STLs and print notes in [`case/`](../case/), design in `planning/specs/027-CASE-CONCEPT.md`. Not printed yet. |
-| M2 screws (x4) | M2 x 12 mm socket head, DIN 912 | <$2 | From the back, through the board's case holes, into the inserts. |
-| M2 heat-set inserts (x4) | M2 x 3 mm, 3.2 mm hole | <$2 | Pressed into the front shell's bosses. |
-| Screen lens | 0.5 mm clear acrylic or polycarbonate, 71.6 x 55.4 mm | ~$2 | Laser-cut. Sits in a pocket inside the front shell. |
-| Foam and tape | 1 mm closed-cell foam tape; thin double-sided tape; Kapton tape | ~$3 | Foam gasket between the lens and the LCD, about twice the gap; tape holds the lens; Kapton covers the Pi header's trimmed pins under the LCD. |
-| Micro SD card | 32GB+ Class 10 | ~$8 | For RetroPie image. |
-
----
-
-## Estimated Cost Summary
+The prototype uses an IP5306 breakout with a 500 mAh cell and a 14-pin ILI9341 display breakout. The speakers and buttons were tested on the breadboard with separate DAC and amplifier modules. [Wiring and test results](../documentation/PROTOTYPE_BUILD_GUIDE.md)
 
 ### Prototype Order (2026-03-22)
 
@@ -108,33 +112,9 @@ LCSC part numbers for the passives are not chosen yet. Values come from the sche
 
 Amazon order: ~$17 | AliExpress order: ~$19 (may be split across multiple carts due to AE's Dollar Express vs regular marketplace).
 
-### Final Build (Future, estimates only)
-
-| Category | Est. Cost |
-|----------|-----------|
-| Display (bare screen for PCB) | ~$7 |
-| Battery (about 4000 mAh) | ~$7-10 |
-| Buttons / input (silicone pads, tactile switches) | $5-7 |
-| Case / mechanical | TBD |
-| PCB fabrication (JLCPCB) | ~$5-15 |
-| PCB assembly (JLCPCB) | ~$10-20 |
-| Passive components | <$3 |
-| **Final build estimate** | **~$35-60** |
-
----
-
-## Sourcing
-
-| Supplier | What to buy there |
-|----------|-------------------|
-| **Amazon** | IP5306 breakout boards, LiPo battery (prototype) |
-| **AliExpress** | PCM5102A, PAM8403, ILI9341 display, speakers. Future: buttons, silicone pads, final battery |
-| **JLCPCB/PCBWay** | PCB fabrication + SMT assembly for final board |
-| **In-house** | 3D-printed case, from the STLs in `case/`. |
-
----
-
 ## Decision Log
+
+These entries record earlier revisions. The two-pin C295747 battery connector and the 22 Ω backlight resistor below were replaced. Order the three-pin C265101 and the 30 Ω resistor listed above.
 
 | Date | Decision | Rationale |
 |------|----------|-----------|

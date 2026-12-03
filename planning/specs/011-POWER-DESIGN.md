@@ -170,7 +170,7 @@ cathodes and GND.
 
 - **Gate:** driven from GPIO13 (PWM1) through 100 Ω, with a 100 kΩ pull-down, so the backlight
   stays off until the Pi drives the pin.
-- **R30 stays** at 22 Ω from 5V_SYS to LEDA.
+- **R30** connects 5V_SYS to LEDA. The first design used 22 Ω. The selected Z320IT010 panel uses 30 Ω, 1%, rated for at least 0.5 W. See the [panel current calculation](../../documentation/PIN_MAPPING.md).
 
 ### Battery connector and cell requirements
 

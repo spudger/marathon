@@ -91,8 +91,7 @@ The standard `hifiberry-dac` overlay uses GPIO18/19/21 and works correctly.
 
 ### Display - ILI9341 3.2" SPI LCD (240x320)
 
-The display connects via SPI plus a few control signals. The display connector on the
-schematic shows these pins (top to bottom on the ribbon cable):
+The non-touch Surenoo STP0320A1-240320 (Z320IT010, ILI9341V) uses the following contacts. The touch signals belong to the optional touch variant. Leave pads 15 through 18 open. [Panel drawing and pin assignments, pp. 4 to 7](https://surenoo.tech/download/04_STP/0320/STP0320A1-240320.pdf)
 
 | Display Pin | Signal | Pi GPIO | Description                        |
 |-------------|--------|---------|------------------------------------|
@@ -111,16 +110,15 @@ schematic shows these pins (top to bottom on the ribbon cable):
 | P$13        | LED_K3 | -       | LED backlight cathode 3            |
 | P$14        | LED_K4 | -       | LED backlight cathode 4            |
 | P$15        | XL     | -       | Touch panel (unused)               |
-| P$18        | YU     | -       | Touch panel (unused)               |
-| P$16        | XR     | -       | Touch panel (unused)               |
-| P$17        | YD     | -       | Touch panel (unused)               |
+| P$16        | YU     | -       | Touch panel (unused)               |
+| P$17        | XR     | -       | Touch panel (unused)               |
+| P$18        | YD     | -       | Touch panel (unused)               |
 
-**Backlight circuit**: LEDA is fed from the 5V rail through R30, a 22 ohm 0.5W resistor.
+**Backlight circuit**: LEDA is fed from the 5V rail through R30, a 30 ohm, 1% resistor rated for at least 0.5 W.
 The four LED_K cathodes are tied together and return to ground through Q1, an AO3400A MOSFET
 whose gate GPIO13 drives through 100 ohm (R41), with a 100k pull-down (R42), so software sets the
 brightness and the backlight stays off until the Pi drives the pin.
-With the panel's backlight at about 3.1V / 90 mA, 22 ohm gives roughly 86 mA. The breadboard
-display module had its own current limiting and ran from 3.3V; the bare panel needs R30.
+At 5.06 V supply and 3.1 V across the LEDs, full brightness draws about 65 mA. At 5.5 V supply, 2.9 V across the LEDs, and minimum resistor tolerance, the calculated current is 88 mA. Confirm full-brightness current on the assembled board. The prototype breakout had its own current limiter.
 
 **fbcp-ili9341 config** (from project plan):
 - SPI clock divider: 6
@@ -247,7 +245,7 @@ These need to be resolved before schematic capture is complete:
 2. ~~**I2S pin assignments**~~ - RESOLVED (2026-04-03): BCK=GPIO18, LRCK=GPIO19,
    DIN=GPIO21. Standard hifiberry-dac overlay. Confirmed working during prototype.
 
-3. ~~**Backlight circuit details**~~ - RESOLVED: 5V through R30 (22 ohm) to LEDA, cathodes
+3. ~~**Backlight circuit details**~~ - RESOLVED: 5V through R30 (30 ohm) to LEDA, cathodes
    to GND through Q1 (AO3400A), PWM from GPIO13.
 
 4. ~~**Headphone jack wiring**~~ - RESOLVED: No headphone jack. Bluetooth for private audio.

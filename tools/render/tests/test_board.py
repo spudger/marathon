@@ -102,6 +102,40 @@ class StandInModels(unittest.TestCase):
                 self.assertEqual(models(text), [MODEL_DIR + name])
 
 
+class DisplayAndControls(unittest.TestCase):
+    def test_membrane_contact_centers(self):
+        # Two GBC D-pad membranes, each with 16 mm between opposite contacts.
+        expected = {'SW10': (37.5, 46.5), 'SW11': (37.5, 62.5), 'SW12': (29.5, 54.5), 'SW13': (45.5, 54.5),
+                    'SW14': (165, 53), 'SW15': (157, 61), 'SW16': (157, 45), 'SW17': (149, 53)}
+        for ref, xy in expected.items():
+            with self.subTest(ref=ref):
+                at = re.search(r'\n\t\t\(at ([^ ]+) ([^) ]+)', footprint(ref))
+                self.assertEqual(tuple(map(float, at.groups())), xy)
+
+    def test_folded_screen_landing(self):
+        # STP0320A1 drawing, page 4, turned counterclockwise with the flex at the right.
+        # Pin 1 is 6.14 mm below the panel centerline. Its folded tip sits 17.76 mm
+        # in from the body edge, with 2.20 mm of exposed contact on this face.
+        fp = footprint('J2')
+        at = re.search(r'\n\t\t\(at ([^)]*)\)', fp)
+        self.assertEqual(tuple(map(float, at[1].split())), (122.04, 51.34, 90))
+        for index in range(18):
+            pad = block(fp, fp.index(f'(pad "{index + 1}" '))
+            at = re.search(r'\(at ([^)]*)\)', pad)
+            x, y = map(float, at[1].split()[:2])
+            self.assertAlmostEqual(x, (index - 8.5) * 0.8)
+            self.assertEqual(y, 0)
+
+    def test_manual_lcd_assembly(self):
+        fp = footprint('J2')
+        self.assertIn('exclude_from_pos_files', re.search(r'\(attr ([^)]*)\)', fp)[1])
+        for index in range(18):
+            self.assertNotIn('F.Paste', block(fp, fp.index(f'(pad "{index + 1}" ')))
+
+    def test_backlight_current_limiter(self):
+        self.assertIn('"30R 1% 0.5W"', footprint('R30'))
+
+
 class BatteryStandIn(unittest.TestCase):
     def setUp(self):
         self.fp = footprint('BT1')
