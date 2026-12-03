@@ -8,7 +8,7 @@
     (effects (font (size 1 1) (thickness 0.15))))
   (property "Value" "Speaker_WirePads_2P_P5.0" (at 0 4 0) (layer "F.Fab")
     (effects (font (size 1 1) (thickness 0.15))))
-  (attr through_hole)
+  (attr through_hole exclude_from_pos_files)
   (fp_rect (start -4 -2.3) (end 4 2.3) (stroke (width 0.05) (type default)) (fill none) (layer "F.CrtYd"))
   (fp_text user "+   -" (at 0 -2.7 0) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.12))))
   (pad "1" thru_hole circle (at -2.5 0) (size 2.6 2.6) (drill 1.2) (layers "*.Cu" "*.Mask"))

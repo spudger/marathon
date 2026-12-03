@@ -52,7 +52,7 @@
 	)
 	(sheetname "/")
 	(sheetfile "marathon.kicad_sch")
-	(attr through_hole)
+	(attr through_hole exclude_from_pos_files)
 	(duplicate_pad_numbers_are_jumpers no)
 	(fp_rect
 		(start -4.87 8.47)

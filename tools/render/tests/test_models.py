@@ -55,14 +55,14 @@ class Files(unittest.TestCase):
 
     def test_each_file_keeps_its_part_colors(self):
         # KiCad renders a STEP model in the colors the file carries; without them every part is
-        # the same grey. The Pi has its green board, gold pins and white standoffs.
+        # the same grey. The Pi has a green board, gold pins, and metal standoffs.
         text = (OUT / 'RaspberryPi_Zero_2W_StandIn.step').read_text()
         colors = {tuple(round(float(v), 2) for v in m)
                   for m in re.findall(r"COLOUR_RGB\('[^']*',([-0-9.Ee]+),([-0-9.Ee]+),([-0-9.Ee]+)\)",
                                       text.replace('\n', '').replace(' ', ''))}
         self.assertIn((0.08, 0.42, 0.2), colors)
         self.assertIn((0.85, 0.65, 0.2), colors)
-        self.assertIn((0.93, 0.93, 0.9), colors)
+        self.assertIn((0.55, 0.56, 0.58), colors)
 
 
 class Switches(unittest.TestCase):
@@ -97,24 +97,34 @@ class Switches(unittest.TestCase):
 
 
 class Lcd(unittest.TestCase):
-    def test_body_covers_the_lcd_outline_on_the_board(self):
-        # Board F.Fab: LCD body x 61.3 to 138.7, y 25 to 79, and J2 sits at (100, 78).
-        # In J2's model frame that is x -38.7 to 38.7 and y -1 to 53.
+    def test_non_touch_panel_and_asymmetric_active_area(self):
+        # The STP0320A1 drawing gives the panel and active area in portrait. In J2's frame
+        # the drawing places the flat-fold contact midpoint 16.66 mm from the short edge.
         lcd = shape('LCD_3.2in_ILI9341_StandIn.step')
-        bb = lcd.BoundingBox()
-        self.assertAlmostEqual(bb.xmin, -38.7, places=2)
-        self.assertAlmostEqual(bb.xmax, 38.7, places=2)
-        self.assertAlmostEqual(bb.ymax, 53, places=2)
-        self.assertTrue(inside(lcd, 0, 26, 2))
+        panel = [s for s in lcd.Solids() if s.BoundingBox().zmin >= 0.499]
+        bb = cq.Compound.makeCompound(panel).BoundingBox()
+        for value, expected in zip((bb.xmin, bb.xmax, bb.ymin, bb.ymax, bb.zmin, bb.zlen),
+                                   (-27.66, 26.34, -16.66, 60.74, 1.0, 2.4)):
+            self.assertAlmostEqual(value, expected, places=2)
+        active = min(panel, key=lambda s: s.BoundingBox().zlen).BoundingBox()
+        for value, expected in zip((active.xmin, active.xmax, active.ymin, active.ymax),
+                                   (-24.96, 23.64, -7.41, 57.39)):
+            self.assertAlmostEqual(value, expected, places=2)
 
-    def test_sits_on_the_trimmed_header_pins(self):
-        # The Pi header's pins come through the front at board y 30.2 to 32.8 (J2 model y 45 to
-        # 48). Spec 027: they are trimmed to 0.3 mm and covered in Kapton tape, and the panel
-        # sits 0.5 mm off the board, on them.
+    def test_flex_leaves_short_edge_and_reaches_the_pad_row(self):
         lcd = shape('LCD_3.2in_ILI9341_StandIn.step')
-        self.assertFalse(inside(lcd, -20, 46.5, 0.45))
-        self.assertTrue(inside(lcd, -20, 46.5, 0.55))
-        self.assertGreaterEqual(lcd.BoundingBox().zmin, 0)
+        self.assertTrue(inside(lcd, 0, -16.7, 0.4))
+        for x in (-6.8, 6.8):
+            self.assertTrue(inside(lcd, x, -1.0, 0.08))
+            self.assertFalse(inside(lcd, x, 0.5, 0.08))
+        self.assertFalse(inside(lcd, 0, -8, -0.1))
+
+    def test_clears_the_trimmed_header_pins(self):
+        lcd = shape('LCD_3.2in_ILI9341_StandIn.step')
+        # Board point (80,32) over the header, in the rotated J2 model frame.
+        self.assertFalse(inside(lcd, 19.34, 42.04, 0.45))
+        self.assertFalse(inside(lcd, 19.34, 42.04, 0.95))
+        self.assertTrue(inside(lcd, 19.34, 42.04, 1.05))
 
 
 class Pi(unittest.TestCase):
@@ -130,15 +140,18 @@ class Pi(unittest.TestCase):
     def test_header_pins_are_trimmed_to_0_3_mm_on_the_front(self):
         # Spec 027: the pins that come through the main board's front are trimmed to 0.3 mm.
         # The front is model z -1.0 (a 1.0 mm board), so they end at -1.3.
-        self.assertAlmostEqual(self.pi.BoundingBox().zmin, -1.3, places=2)
+        self.assertTrue(inside(self.pi, 0, 0, -1.29))
+        self.assertFalse(inside(self.pi, 0, 0, -1.31))
 
     def test_board_holes_line_up_with_the_footprint_holes(self):
         # Footprint holes at (-1.27, -4.87), (-1.27, 53.13), (21.73, -4.87), (21.73, 53.13) in
-        # the model frame. Inside the Pi's board (z 5.5) a hole's centre is empty (the standoff
-        # screw is not modeled), while 2.5 mm away is board.
+        # the model frame. The screw head is 5 mm across and stands 0.6 mm above each board.
         for x, y in ((-1.27, -4.87), (-1.27, 53.13), (21.73, -4.87), (21.73, 53.13)):
             with self.subTest(x=x, y=y):
-                self.assertFalse(inside(self.pi, x, y, 5.5))
+                self.assertTrue(inside(self.pi, x, y, 5.5))
+                for height in (-1.59, 6.79):
+                    self.assertTrue(inside(self.pi, x + 2.49, y, height))
+                    self.assertFalse(inside(self.pi, x + 2.51, y, height))
                 self.assertTrue(inside(self.pi, x + 2.5, y + (2.5 if y < 0 else -2.5), 5.5))
 
     def test_standoffs_fill_the_gap_at_each_hole(self):

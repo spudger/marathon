@@ -34,6 +34,7 @@ GROUPS = {
     'back-shell': (['back-shell'], -45, 1.0),
     'pads': (['pad-dpad', 'pad-abxy'], 12, 1.0),
     'speakers': (['speaker-l', 'speaker-r'], 12, 1.0),
+    'lcd-shims': (['lcd-shims'], 0, 1.0),
     'gasket': (['gasket'], 18, 1.0),
     'lens': (['lens'], 25, 0.4),
     'front-shell': (['front-shell'], 36, 1.0),

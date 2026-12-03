@@ -22,14 +22,14 @@ This is a multi-phase hardware project spanning: component identification, schem
 | **Battery** | 3.7V LiPo, about 4000 mAh target | 105060-class cell, about 10 mm thick, in a 67 x 59 mm space on the back of the PCB, 3-pin JST-PH connector with NTC |
 | **Audio Out** | 2x speakers + mute switch | SPDT switch holds the amp in shutdown. Bluetooth available for private listening |
 | **Buttons** | Silicone membranes + SMD switches | Direct GPIO, no expander IC. Membrane pads press on bare ENIG contacts on the PCB |
-| **Case** | Custom 3D print | First concept in CadQuery: two shells, 164.2 x 79.2 x 18.5 mm, clamping the board with four M2 screws (`case/`, spec `planning/specs/027-CASE-CONCEPT.md`) |
+| **Case** | Custom 3D print | Outsourced nylon shells and buttons. See the [case drawings and assembly instructions](../case/). |
 
 ---
 
 ## Design Decisions
 
 ### 1. Integrated PCB Design
-All ICs (power section, PCM5102A, PAM8403) are placed directly on a custom PCB as bare chips, to be soldered by JLCPCB's assembly service when the final board is fabricated. This:
+All ICs (power section, PCM5102A, PAM8403) are placed directly on a custom PCB as bare chips, to be soldered by the board assembly service when the final board is fabricated. This:
 - Reclaims ~15-20cm² of surface area (more room for battery)
 - Eliminates fragile board-to-board solder connections
 - Results in a cleaner, more reliable build
@@ -47,7 +47,7 @@ Target: about 4000 mAh, 4+ hours of demanding games and about 8 hours of light o
 Strategy: use the whole free area beside the Pi on the back of the board, and a cell about 10 mm thick. With tolerance, mounting tape and room to swell, the case clears about 11.3 mm over it, about 1.3 mm more than the Pi's own stack. Spec: `planning/specs/022-BATTERY-SPACE.md`.
 
 ### 4. Display
-Prototype uses a TN-panel ILI9341 3.2" SPI LCD. An IPS variant with the same ILI9341 controller and 18-pin FPC pinout exists as a drop-in upgrade and will be evaluated during final build if TN viewing angles prove inadequate in the case.
+The breadboard uses a 14-pin breakout. The final panel is the non-touch Z320IT010 with the ILI9341 controller, 18 solder contacts at 0.8 mm pitch, and a short-edge ribbon. Its panel drawing and purchasing details are in the [BOM](../bom/README.md).
 
 ### 5. Simplified Audio
 - **No headphone jack** -- Bluetooth 4.2 on Pi Zero 2W for private listening
@@ -76,14 +76,14 @@ Resolved:
 - [x] Confirm PCM5102A as DAC
 - [x] Create full GPIO pin mapping (see PIN_MAPPING.md)
 - [x] Create Bill of Materials (see `bom/`)
-- [x] Identify exact ILI9341 display module -- 3.2" bare 18-pin FPC screen, same listing for prototype (with adapter board) and final build (bare). [AliExpress](https://www.aliexpress.com/item/1005003005329598.html)
+- [x] Select the non-touch Z320IT010 (ILI9341) as the bare display for the PCB.
 - [x] Identify speaker specs -- 8 ohm, 1W, ~10-15mm pre-wired. Commodity part, exact size matched to case cutouts later.
 - [x] Source prototype modules -- ordered 2026-03-22 from Amazon (IP5306, battery) + AliExpress (PCM5102A, PAM8403, display, speakers)
 - [x] Confirm I2S pin assignments -- BCK=GPIO18, LRCK=GPIO19, DIN=GPIO21. Verified via `dtoverlay=hifiberry-dac` during prototype testing (2026-04-03).
 - [x] Confirm button driver approach -- mk_arcade_joystick_rpi kernel module (NOT retrogame). Verified during prototype testing (2026-04-04).
 
 Remaining:
-- [ ] Identify silicone button pad dimensions and mounting style -- **IN PROGRESS**. Design uses 2x identical cross-shaped pads (D-pad and ABXY). The PCB currently uses 5 mm contacts with 24 mm between opposite contacts, which still needs a fit check against real pads.
+- [x] Select two FunnyPlaying Game Boy Color D-pad membranes, one per four-way cluster. Opposite contact centers are 16 mm apart. Check button return on the first build.
 - [x] Identify tactile switch specs -- Alps Alpine SKTHACE010 (top-push) for Start, Select, and the power key. Alps Alpine SKSCLDE010 (side-push) for L and R.
 - [ ] Finalize battery cell -- PCB reserves 67 x 59 mm for a 105060-class cell up to 57 x 65 mm with its protection board, about 10 mm thick. Provisional pick: Bihuade 105063, 4000 mAh, until it passes the arrival checks in spec 022.
 
@@ -127,7 +127,7 @@ Remaining:
 
 - [x] Create schematic with these subsystems:
   - Pi Zero 2W header + mounting holes
-  - ILI9341 display interface (SPI + backlight through R30, 22 ohm from 5V)
+  - ILI9341 display interface (SPI + backlight through R30, 30 ohm from 5V)
   - PCM5102A DAC (I2S, bare IC + supporting components)
   - PAM8403 amplifier (bare IC + supporting components)
   - Power section: BQ25616 charger, TPS61023 boost, LTC2954 power key controller, MAX17048 fuel gauge
@@ -158,8 +158,8 @@ Remaining:
 - [x] Run DRC (Design Rules Check) -- 0 errors, 0 warnings and 0 unrouted connections as of 2026-11-06
 - [x] Fix the defects from the 2026-10-31 design review -- switch footprints, mute circuit, audio level, inductor rating, battery clearance, power and audio layout
 - [x] Build the power design (spec 011) -- charger, boost, power key controller, fuel gauge, backlight switch, 3-pin battery connector (2026-11-02)
-- [ ] Verify provisional footprints (LCD tail) against real parts or manufacturer drawings. The Alps switch footprints now follow Alps' land patterns.
-- [ ] Generate Gerber + BOM + pick-and-place files for JLCPCB
+- [ ] Check the first board against the purchased LCD and switches. Their footprints follow the published drawings.
+- [ ] Generate Gerber, drill, and placement files for the selected shop and check them against the factory BOM
 
 ### Phase 5: Case Design
 **Goal**: Design a case for the Marathon PCB
@@ -168,10 +168,10 @@ Remaining:
 - [x] Design a first case concept around the board -- CadQuery, two shells, printed caps, STLs and renders in `case/` (2026-11-08)
 - [x] Account for component placement (no headphone jack hole, battery fitment, USB-C position). The back clears 11.3 mm over the battery, about 1.3 mm more than the Pi's stack (spec 022).
 - [x] Verify fit with PCB dimensions -- in the model, against KiCad's STEP export of the board (`case/tests/test_case.py`)
-- [ ] Revise the concept once the silicone pads, speakers, mute switch, LCD panel and Alps switches arrive
+- [ ] Check the physical fit of the screen, membranes, speakers, mute switch, and Alps switches on the first build
 - [ ] Choose the case's artwork and where it goes
-- [ ] Test-print the parts and record the fit
-- [ ] 3D print and potentially order final print from PCBWay
+- [ ] Check the print service's material and tolerances before release
+- [ ] Order the matched shells and caps from a print service
 
 ### Phase 6: Software Setup
 **Goal**: Configure RetroPie with proper drivers
@@ -189,9 +189,9 @@ Remaining:
 ### Phase 7: Fabrication & Assembly
 **Goal**: Build the final device
 
-- [ ] Order PCBs + assembly from JLCPCB (they solder all SMD components)
+- [ ] Order the populated PCB and loose printed case parts. The shop assembles the surface-mount electronics.
 - [ ] Order remaining components (battery, display, speakers, buttons, Pi)
-- [ ] Hand-solder: Pi Zero, display ribbon, battery wires, speakers, buttons/switches
+- [ ] At home, solder the Pi header, display ribbon, speaker leads, and through-hole mute switch. Check the battery plug polarity before connecting it.
 - [ ] Assemble into case
 - [ ] Test all subsystems
 - [ ] Final integration testing
@@ -220,18 +220,18 @@ Remaining:
 5. ~~**Finish routing**~~ -- DONE (2026-10-30). DRC reports 0 errors and 0 unrouted connections.
 6. ~~**Fix design review defects**~~ -- DONE (2026-10-31).
 7. ~~**Power design step**~~ -- hardware DONE (2026-11-02). The Pi software settings and the on-screen battery level and brightness control come with Phase 6.
-8. **Verify parts against the real hardware** -- LCD tail pitch and contact side, silicone pad fit, Alps switches.
+8. Confirm the cell ratings and plug wiring, speaker depth, and mute switch dimensions. Match supplier variants and print tolerances before releasing the board and case.
 
 ## Key Risks & Unknowns
 
 - ~~**I2S pin assignments**~~ -- RESOLVED: BCK=GPIO18, LRCK=GPIO19, DIN=GPIO21. Confirmed via `dtoverlay=hifiberry-dac` during prototype.
-- **Display ribbon pinout** -- Using an 18-pin FPC bare ILI9341 screen. The exact panel's pinout and backlight rating are not confirmed yet.
+- **Panel identity**: order the non-touch, solder-tail ILI9341 variant specified in the [BOM](../bom/README.md). The Z320IT010 family includes other controllers and touch options.
 - ~~**Button driver approach**~~ -- RESOLVED: mk_arcade_joystick_rpi kernel module, NOT retrogame.
 - **Battery fitment** -- A 67 x 59 mm space is reserved on the back of the PCB for a cell up to 57 x 65 mm, about 10 mm thick. The cell must meet the requirements in `bom/README.md`, and its connector pin order must match the board's.
 - **Unverified footprints** -- The LCD tail and Alps switch footprints were built from documentation and have not been checked against physical parts yet.
-- **LCD over the Pi header** -- The LCD's outline covers about 12 pin pairs of the Pi's long-tail header, whose soldered ends stick out on the front at y 30 to 33. Decided 2026-11-08 (spec 027, decision 14): trim those pins to about 0.3 mm after soldering and cover them with Kapton tape; the panel sits on them, 0.5 mm off the board, and the case and renders assume it. Measure the stubs before cutting the case's gasket.
+- **LCD over the Pi header.** Insulate the trimmed joints, test the Pi, and mount the panel frame on four 1.0 mm insulating strips. Check the fit before taping the lens.
 - **Open design review items** -- The B button on the UART TX pin. The power design's checks that need a built board are listed in spec 011's finish condition.
-- **Case design** -- The first concept fits the board as laid out today, but rests on provisional sizes for the silicone pads, speakers, mute switch, LCD panel and Alps switches. It has no vents, so the Pi's temperature needs checking on the prototype. Spec 027's "Risks and known limits" has the rest.
+- **Case fit and temperature.** The case model uses the panel drawing and GBC membrane geometry. Button travel, cell and speaker fit, and temperature during closed-case play still need a first build.
 - **Bluetooth audio latency** -- ~100-300ms, fine for passive games, not ideal for timing-sensitive gameplay. Speakers remain the primary audio output.
 - **Display resolution** -- Currently 640x480 HDMI scaled to 320x240 SPI, looks blurry. Need to set HDMI to native 320x240 for pixel-perfect rendering. Low priority.
 

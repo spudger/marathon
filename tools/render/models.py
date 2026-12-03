@@ -30,7 +30,6 @@ BLACK = srgb(0.08, 0.08, 0.08)
 SILVER = srgb(0.55, 0.56, 0.58)
 GOLD = srgb(0.85, 0.65, 0.20)
 PI_GREEN = srgb(0.08, 0.42, 0.20)
-NYLON = srgb(0.93, 0.93, 0.90)
 GLASS = srgb(0.10, 0.10, 0.11)
 SCREEN = srgb(0.02, 0.02, 0.03)
 PANEL_BACK = srgb(0.62, 0.62, 0.62)
@@ -99,22 +98,26 @@ def ss12f15():
 
 
 def lcd():
-    """3.2 inch ILI9341 bare panel, in J2's frame (J2, the flex tail, sits at board (100, 78)).
+    """Surenoo Z320IT010, non-touch. Page 4 specifies a 2.40 mm maximum without tape.
 
-    The body and active area are the board's F.Fab outlines: body x 61.3 to 138.7, y 25 to 79;
-    active area x 67.6 to 132.4, y 27.7 to 76.3. The panel thickness is an estimate. The panel
-    sits 0.5 mm off the board, on the Pi header's pin tails, which come through the front under
-    its top edge, trimmed to 0.3 mm and covered in Kapton tape (spec 027).
+    J2's origin is the contact midpoint in the supplier's flat-fold drawing. Local +y points into the screen from
+    the short edge. Board placement rotates the portrait screen counterclockwise. The stack
+    starts on 1 mm insulating shims above the Pi screw heads. Flex bend radius and sheet
+    thickness are estimates.
     """
-    z0, z1, z2 = 0.5, 2.6, 2.95
-    parts = [
-        (box(-38.7, 38.7, -1, 53, z0, z1), PANEL_BACK),
-        (box(-38.7, 38.7, -1, 53, z1, z2), GLASS),
-        (box(-32.4, 32.4, 1.7, 50.3, z2, z2 + 0.05), SCREEN),
-        # The flex tail leaves the panel's bottom edge and folds back under it to the pads.
-        (box(-7.6, 7.6, -1.5, -1.0, 0.12, z0 + 1.0), FLEX),
-        (box(-7.6, 7.6, -1.5, 1.2, 0, 0.12), FLEX),
-    ]
+    x0, x1 = -27.66, 26.34
+    y0, y1 = -16.66, 60.74
+    z0, top = 1.0, 3.4
+    active = box(-24.96, 23.64, -7.41, 57.39, top - 0.05, top)
+    glass = box(x0, x1, y0, y1, 3.0, top).cut(active)
+    # The flex wraps the short edge and narrows to a 15.60 mm tongue at the solder land.
+    # Reserve a 1 mm bend envelope. The nominal board drop consumes 1 mm of reach.
+    tip = 1.1 - z0
+    flex = box(-11.62, 19.19, y0 - 1.0, y0, 0, z0 + 0.6)
+    flex = flex.union(box(-11.62, 19.19, y0 - 1.0, tip - 5.3, 0, 0.12))
+    flex = flex.union(box(-7.8, 7.8, tip - 5.3, tip, 0, 0.12))
+    parts = [(box(x0, x1, y0, y1, z0, 3.0), PANEL_BACK), (glass, GLASS),
+             (active, SCREEN), (flex, FLEX)]
     return assembly('LCD_3.2in_ILI9341_StandIn', parts)
 
 
@@ -142,9 +145,16 @@ def pi():
         pcb = pcb.cut(cq.Workplane().circle(1.375).extrude(3).translate((x, y, base - 1)))
     parts = [(pcb, PI_GREEN)]
     for x, y in holes:
-        standoff = cq.Workplane().polygon(6, 5.0).extrude(base).translate((x, y, 0))
+        # Harwin R25-1000502 dimensions the hex across the flats.
+        standoff = (cq.Workplane().polygon(6, 5.0, circumscribed=True)
+                    .extrude(base).translate((x, y, 0)))
         standoff = standoff.cut(cq.Workplane().circle(1.25).extrude(base + 2).translate((x, y, -1)))
-        parts.append((standoff, NYLON))
+        parts.append((standoff, SILVER))
+        # NBK SEC-M2.5-3-TBZ. Both 3 mm shanks end inside the through-threaded spacer.
+        for seat, direction in ((-1.0, 1), (top, -1)):
+            head = cq.Workplane().center(x, y).circle(2.5).extrude(-direction * 0.6)
+            shaft = cq.Workplane().center(x, y).circle(1.25).extrude(direction * 3)
+            parts.append((head.union(shaft).translate((0, 0, seat)), BLACK))
     parts += [
         (at(6.8, 18.0, -0.5, 7.0, top, 10.0), SILVER),     # mini-HDMI
         (at(37.65, 45.15, -1.0, 4.5, top, 8.8), SILVER),   # micro USB, data
@@ -156,7 +166,7 @@ def pi():
     ]
     # Long-tail 2x20 header: the plastic spacer sits between the boards; the pins pass through
     # both, trimmed to 0.3 mm proud of the main board's front (main board 1.0 mm, so z -1.3),
-    # where the LCD sits on them (spec 027), and 1.5 mm proud of the Pi.
+    # with polyimide tape over the front ends, and 1.5 mm proud of the Pi.
     parts.append((box(-2.54 - 1.27, 1.27, -1.27, 48.26 + 1.27, 0, 2.5), BLACK))
     pins = None
     for row in (0, -2.54):

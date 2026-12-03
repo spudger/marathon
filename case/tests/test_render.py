@@ -70,6 +70,7 @@ class Footprint(unittest.TestCase):
 
     def test_exploded_view_drops_the_back_and_lifts_the_front(self):
         z = {Path(p).stem: z for p, z, _ in render.models(exploded=True)}
+        self.assertEqual(z['lcd-shims'], -1.0)  # the PCB and its soldered panel stay together
         self.assertLess(z['back-shell'], -1.0)
         self.assertGreater(z['caps'], z['front-shell'])
         self.assertGreater(z['front-shell'], z['lens'])
