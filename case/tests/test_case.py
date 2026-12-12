@@ -3,8 +3,8 @@ org.kicad.KiCad Flatpak, so run them through uv:
 
     uv run --no-project --python 3.12 --with cadquery==2.5.2 python -m unittest discover -s case/tests -p 'test_case.py'
 
-Expected values come from spec 027 (planning/specs/027-CASE-CONCEPT.md) and spec 022, as each test
-says. Coordinates are the case's: board x, minus board y, and z up from the board's back.
+See case/README.md for current dimensions and spec 022 for battery clearance.
+Coordinates use board x, minus board y, and z up from the board's back.
 """
 
 import math

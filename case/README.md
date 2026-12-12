@@ -19,6 +19,14 @@ This assembly has been modeled but has yet to be printed. The screen dimensions 
 
 The shells measure 165.4 × 80.4 × 19.0 mm together, excluding the protruding buttons. The four corner screws clamp the PCB at the split between shells.
 
+## Fit dimensions
+
+Use the board's front view in the [fit sheet](../fabrication/fit-check.pdf). Coordinates below are in millimeters from the top left of the board's bounding box, with X increasing right and Y increasing down.
+
+- **Mute switch.** SW2 sits at X 140, Y 71.5 on the sheet (KiCad X 160, Y 91.5). The 20.5 × 6.6 through opening clears the 19.5 × 5.6 plate. The 3 × 3 actuator travels 3 mm and stands about 4.5 mm above the case.
+- **Speakers.** The left center is X 28, Y 62 and the right is X 130, Y 58 (KiCad X 48, Y 82 and X 150, Y 78). The rings have a 15.8 mm inside diameter.
+- **Buttons.** Power, Start, Select, and the shoulders have 0.3 mm nominal free play. The CAD checks allow 0.25 to 0.35 mm at rest and check clearance through 0.75 mm of cap movement. The membrane caps rest on the domes. The D-pad pivot clears the screw head by 0.85 mm at rest.
+
 ## Build and render
 
 ```bash

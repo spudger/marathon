@@ -1,4 +1,4 @@
-"""Build the Marathon case concept (planning/specs/027-CASE-CONCEPT.md).
+"""Build the Marathon case described in case/README.md.
 
     uv run --no-project --python 3.12 --with cadquery==2.5.2 python case/case.py
 
@@ -7,8 +7,7 @@ outline for the lens in case/lens.dxf. Positions come from pcb/marathon.kicad_pc
 
 Coordinates are the case's, as KiCad's STEP export of the board has them: x is the board's x, y is
 minus the board's y, and z rises from the board's back surface, so the board's front is z = 1.0.
-Helpers take board coordinates (y down) and convert. Figures marked provisional wait on real
-parts; spec 027's "Provisional figures" says what replaces each.
+Helpers take board coordinates (y down) and convert. See fabrication/README.md for checks against real parts.
 """
 
 import math
@@ -22,7 +21,7 @@ import board
 
 HERE = Path(__file__).resolve().parent
 
-# The stack, z in mm (spec 027, "Stack").
+# The stack, z in mm.
 BOARD_TOP = 1.0          # the board's front
 BACK = -12.5             # back face of the case: a 1.2 mm floor
 BACK_IN = -11.3          # inside of the back: spec 022's battery clearance
@@ -49,7 +48,7 @@ INSERT_R, INSERT_TOP = 1.6, 5.0     # M2 x 3 mm heat-set insert hole, from the b
 BORE_R, BORE_TOP = 1.0, RELIEF_TOP  # past the M2 x 12 mm screw's tip, at z 4.0
 SCREW_R, HEAD_R, HEAD_DEPTH = 1.2, 2.0, 4.5   # the head seats at z -8.0
 
-# Caps (spec 027, "Front").
+# Caps.
 CAP_TOP_FACE = FRONT + 1.5    # D-pad and ABXY, 1.5 mm proud
 CAP_TOP_PILL = FRONT + 1.0    # Start and Select, 1.0 mm proud
 # Flanges sit on the domes (DOME_TOP) and bear on the ceiling of a pocket in the plate.
