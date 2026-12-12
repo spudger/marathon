@@ -81,8 +81,8 @@ class Switches(unittest.TestCase):
         # which is model -y, since KiCad models are y-up.
         bb, dims = size('SW_Alps_SKSCLDE010_StandIn.step')
         self.assertEqual(dims[2], 1.25)
-        self.assertLess(bb.ymin, -1.775)
-        self.assertAlmostEqual(bb.ymax, 1.775, places=2)
+        self.assertAlmostEqual(bb.ymin, -2.10, places=2)
+        self.assertAlmostEqual(bb.ymax, 1.45, places=2)
 
     def test_slide_switch_fills_its_19_5_by_5_6_outline(self):
         # SS12F15_G5_THT footprint: 19.5 x 5.6 mm outline.
@@ -90,10 +90,10 @@ class Switches(unittest.TestCase):
         self.assertEqual(dims[:2], (19.5, 5.6))
 
     def test_slide_switch_actuator_stands_5_mm_above_its_body(self):
-        # G5 is the 5 mm actuator. The body's top is at z 3.8 (an estimate in models.py).
+        # G5 is the 5 mm actuator. USAKRO measures 5 mm to the top of the plate.
         sw = shape('SS12F15_G5_StandIn.step')
-        self.assertAlmostEqual(sw.BoundingBox().zmax, 3.8 + 5.0, places=2)
-        self.assertTrue(inside(sw, 0, 0, 8.6))
+        self.assertAlmostEqual(sw.BoundingBox().zmax, 5.0 + 5.0, places=2)
+        self.assertTrue(inside(sw, 1.49, 1.49, 8.6))
 
 
 class Lcd(unittest.TestCase):

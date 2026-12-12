@@ -81,7 +81,8 @@ The standard `hifiberry-dac` overlay uses GPIO18/19/21 and works correctly.
   - GPIO2/3 (I2C1) reach the MAX17048 fuel gauge at address 0x36.
   - GPIO7 reads the LTC2954 INT line for a clean shutdown. No kernel SPI driver may claim it as a
     chip select.
-  - GPIO15 drives KILL at the end of shutdown. It needs the serial console off.
+  - GPIO15 drives KILL at the end of shutdown. Disable the serial console and UART on GPIO14 and GPIO15 before testing B and shutdown.
+  - Check that Down on GPIO20 still works during I²S playback. The audio driver can claim GPIO20 as its input.
   - GPIO13 drives the backlight MOSFET with hardware PWM.
   - GPIO7 can't be KILL: fbcp-ili9341 sets it to input when it exits, which would leave KILL high.
 
@@ -229,7 +230,7 @@ Pi 3.3V regulator (pins 1, 17) → LCD VCC + PCM5102A (all supplies)
 
 **Key features**:
 - Play while charging: the charger's power path runs the device from USB and tops up the cell.
-- Charges at 0.9 A, only between 0 °C and 45 °C. A missing or broken NTC stops charging.
+- Target charge current is 0.9 A. Verify the [temperature limits and sensor fault behavior](../fabrication/) before connecting a cell.
 - Hold the power key about 1 s to turn on. A press of 0.5 to 6 s shuts Linux down cleanly, then
   GPIO15 cuts 5 V. A hold of 6.8 to 14.5 s forces power off.
 - The Pi reads the battery percentage from the fuel gauge and shuts down before the cell runs out.

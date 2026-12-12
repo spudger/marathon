@@ -75,15 +75,15 @@ software.
 |---|---|---|---|
 | Charge current | RICHG, ICHG pin to GND | 750 Ω 1%: 0.90 A typical, 0.96 A worst case | KICHG 639 to 715 AΩ |
 | Input current limit | RILIM, ILIM pin to GND | 340 Ω 1%: 1.41 A typical, 1.49 A worst case | KILIM 459 to 500 AΩ |
-| Charge voltage | VSET pin | left open: 4.208 V | VSET over 50 kΩ |
-| Temperature window | TS divider, REGN to TS to GND, 103AT-2 NTC | about 5.3 kΩ and 31.1 kΩ, 1%: charges only between 0 °C and 45 °C | Section 9.3.7 and the hot/cold table |
+| Charge voltage | VSET pin | left open for 4.2 V nominal | VSET over 50 kΩ |
+| Temperature window | TS divider, REGN to TS to GND, 103AT-2 NTC | 6.49 kΩ to REGN and 100 kΩ to GND, 1%. Check the [pack limits](../../fabrication/) | Section 9.3.7 and the hot/cold table |
 | Input detection | D+ and D- | both left open: unknown adapter, so ILIM sets the limit | Section 9.3.3.4.1 |
 | OTG boost | OTG pin | tied to GND; the charger's own boost is never used | Pin table: OTG can't float |
 | Charge enable | CE pin | tied to GND: charging always enabled | Pin table |
 | ACFET | VAC, ACDRV | VAC tied to VBUS, ACDRV open | Pin table |
 | Status | STAT, PG | not connected | |
 
-- **VSET must never reach GND.** A short to GND selects 4.352 V, which overcharges a standard 4.2 V
+- **VSET must never reach GND.** A short to GND selects 4.35 V, which overcharges a standard 4.2 V
   cell. The layout keeps the VSET pin unconnected, with no pad or trace next to it at GND.
 - **Missing or broken NTC fails safe.** An open NTC reads as cold and a shorted one as hot. Either
   way charging stops. A 2-wire cell plugged in without a sensor never charges.
@@ -316,8 +316,7 @@ On the built board, inconclusive until one exists:
 - A 15 s hold forces it off. A 6 s press shuts down cleanly with no forced off.
 - Charge current is 0.85 to 0.96 A from a USB-C charger, measured at the cell.
 - With the NTC replaced by fixed 1% resistors, charging stops at 33 kΩ (cold), runs at 10 kΩ
-  (25 °C) and stops at 4.3 kΩ (hot). The nominal cutoffs are 27.3 kΩ (0 °C) and 4.9 kΩ (45 °C);
-  the test points sit outside the charger's threshold tolerance.
+  (25 °C) and stops at 4.3 kΩ (hot). Sweep the sensor resistance to verify the [cutoffs](../../fabrication/) for the actual pack.
 - With the NTC open or shorted, it doesn't charge.
 - The input current stays under 1.5 A while the device runs and charges.
 - The battery service reads a percentage from address 0x36.

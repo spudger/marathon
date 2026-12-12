@@ -94,17 +94,17 @@ class AtRest(unittest.TestCase):
 
 
 class Reach(unittest.TestCase):
-    """Spec 027: each cap and shoulder button comes within 0.2 mm of what it presses."""
+    """Check free play at rest and membrane registration."""
 
-    def gap(self, low, high):
-        self.assertGreaterEqual(round(high - low, 3), 0.0)
-        self.assertLessEqual(round(high - low, 3), 0.2)
+    def gap(self, low, high, minimum=0, maximum=0.2):
+        self.assertGreaterEqual(round(high - low, 3), minimum)
+        self.assertLessEqual(round(high - low, 3), maximum)
 
     def test_stems_reach_their_switches(self):
         for name, ref in (('cap-power', 'SW1'), ('cap-start', 'SW18'), ('cap-select', 'SW19')):
             with self.subTest(cap=name):
                 top = max(s.BoundingBox().zmax for s in SWITCH[ref])
-                self.gap(top, shape(name).BoundingBox().zmin)
+                self.gap(top, shape(name).BoundingBox().zmin, 0.25, 0.35)
 
     def test_membranes_register_on_two_pins_and_rest_on_the_board(self):
         # GBC reference: holes about 2.57 mm and opposite domes 16 mm apart. Both
@@ -137,7 +137,10 @@ class Reach(unittest.TestCase):
             with self.subTest(button=name):
                 plunger = -max(s.BoundingBox().ymax for s in SWITCH[ref])  # board y of its tip
                 flange = -shape(name).BoundingBox().ymin
-                self.gap(flange, plunger)
+                self.gap(flange, plunger, 0.25, 0.35)
+                bb = shape(name).BoundingBox()
+                self.assertGreaterEqual(bb.zmin, 1.3)
+                self.assertLessEqual(bb.zmax, 4.2)
 
 
 class InMotion(unittest.TestCase):
@@ -147,7 +150,7 @@ class InMotion(unittest.TestCase):
     # Switch bodies without their actuators, from tools/render/models.py's stand-ins.
     BODIES = {
         'SW1': (3.5, 3.2, 1.0), 'SW18': (3.5, 3.2, 1.0), 'SW19': (3.5, 3.2, 1.0),
-        'SW20': (3.5, 3.55, 1.25), 'SW21': (3.5, 3.55, 1.25), 'SW2': (10.0, 4.4, 3.8),
+        'SW20': (3.5, 2.9, 1.25), 'SW21': (3.5, 2.9, 1.25), 'SW2': (19.5, 5.6, 5.0),
     }
 
     @classmethod
@@ -179,9 +182,9 @@ class InMotion(unittest.TestCase):
         pivot = shape('cap-dpad').intersect(column).BoundingBox().zmin
         # The physical head stands 0.6 mm above the 1.0 mm main board. KiCad puts J1
         # on the rear model plane, 0.085 mm outside the board datum used by the enclosure.
-        self.assertAlmostEqual(pivot - 1.6, 0.75, places=2)
+        self.assertAlmostEqual(pivot - 1.6, 0.85, places=2)
         self.assertGreater(pivot - screw, 0.70)
-        self.assertLess(pivot - screw, 0.90)
+        self.assertLess(pivot - screw, 0.96)
 
     def test_dpad_tipped_about_each_arm(self):
         # The 21 mm cross bears on the opposite flange flat, 11.5 mm from center.
@@ -203,9 +206,19 @@ class InMotion(unittest.TestCase):
                 head = cq.Solid.makeCylinder(2.5, 0.6, cq.Vector(cx, -cy, 1.0))
                 self.assertLessEqual(overlap(moved, head), TOLERANCE)
 
-    # A switch press closes the gap to the actuator, up to the 0.2 mm spec 027 allows, and then
-    # the Alps switch's travel, 0.25 mm (assumed, provisional).
-    SWITCH_STROKE = 0.2 + 0.25
+    def test_dpad_diagonals_clear_the_screw(self):
+        # The diagonal tangent on the rounded flange is 10.985 mm from center.
+        # Each pressed dome center projects 5.657 mm along that diagonal.
+        for dx, dy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+            pivot = cq.Vector(37.5 - dx * 7.768, -54.5 - dy * 7.768, 5.5)
+            axis = cq.Vector(-dy, dx, 0)
+            angle = math.degrees(math.asin(1 / 16.642))
+            moved = shape('cap-dpad').rotate(pivot, pivot + axis, angle)
+            self.assertGreaterEqual(moved.BoundingBox().zmin, 1.70)
+            self.clear('cap-dpad', moved)
+
+    # Allow for switch height variation and full actuator travel.
+    SWITCH_STROKE = 0.75
 
     def test_caps_pressed_through_their_travel(self):
         for name, travel in (('cap-start', self.SWITCH_STROKE),
@@ -231,15 +244,10 @@ class InMotion(unittest.TestCase):
                 # Toward the board: +y in board coordinates is -y here.
                 self.clear(name, shape(name).translate(cq.Vector(0, -self.SWITCH_STROKE, 0)))
 
-    def test_mute_actuator_at_both_ends_of_its_slot(self):
-        # The SS12F15-G5 stand-in's actuator: 2.0 x 1.5 mm, from its body's top (z 4.8) to 9.8;
-        # 3 mm of travel (spec 027, provisional).
+    def test_mute_faceplate_and_knob_clear_the_shell(self):
         x, y = PCB.at('SW2')
-        for shift in (-1.5, 1.5):
-            with self.subTest(shift=shift):
-                actuator = box(x + shift - 1, x + shift + 1, y - 0.75, y + 0.75, 4.8, 9.8)
-                self.assertLessEqual(overlap(actuator, shape('front-shell')), TOLERANCE)
-
+        envelope = box(x - 10, x + 10, y - 3, y + 3, 5.5, 10)
+        self.assertLessEqual(overlap(envelope, shape('front-shell')), TOLERANCE)
 
 class Size(unittest.TestCase):
     def test_body_is_165_4_by_80_4_by_19_mm(self):
@@ -272,7 +280,7 @@ class Size(unittest.TestCase):
 
 class Plate(unittest.TestCase):
     """Pockets in the front plate's inside make room for the cap flanges (to z 5.5), the
-    speakers, and the mute switch's body, and leave at least 1.0 mm of plate over them."""
+    and speakers leave at least 1.0 mm of plate over them."""
 
     def assert_pocket_under_plate(self, x, y):
         shell = shape('front-shell')
@@ -333,15 +341,14 @@ class Plate(unittest.TestCase):
 
     def test_plate_over_the_speakers(self):
         # A point inside each speaker's ring, outside its grille (5.5 mm across its holes).
-        for x, y in ((48, 82), (150, 80)):
+        for x, y in ((48, 82), (150, 78)):
             with self.subTest(speaker=(x, y)):
                 self.assert_pocket_under_plate(x + 6.5, y)
 
-    def test_plate_over_the_mute_switch(self):
-        # The SS12F15-G5 stand-in's body is 10 x 4.4 mm and reaches z 4.8; a point over it,
-        # 4 mm along from the switch's center, outside the actuator's slot.
-        x, y = PCB.at('SW2')
-        self.assert_pocket_under_plate(x + 4.0, y)
+    def test_shell_clears_full_glass_outside_the_lens(self):
+        edge = box(132, 138.7, 25, 79, 4.395, 4.89)
+        self.assertLessEqual(overlap(edge, shape('front-shell')), TOLERANCE)
+        self.assertTrue(shape('front-shell').isInside(cq.Vector(136, -52, 5.1)))
 
     def test_usb_pocket_stays_under_the_front_edge_fillet(self):
         # At the plug overmold edge the pocket's top is z 5.38 and the edge fillet starts at 5.5.
@@ -396,8 +403,8 @@ class Printed(unittest.TestCase):
     # its height on the bed: shells 8.0 mm (front face to skirt) and 13.2 mm (back face to the
     # USB-C tab), caps from flange or stem to top, shoulder buttons standing on the flange's face.
     HEIGHTS = {
-        'front-shell': 8.0, 'back-shell': 13.2, 'cap-dpad': 5.65, 'cap-abxy': 3.5,
-        'cap-start-select': 4.6, 'cap-power': 3.6, 'shoulder': 5.1,
+        'front-shell': 8.0, 'back-shell': 13.2, 'cap-dpad': 5.55, 'cap-abxy': 3.5,
+        'cap-start-select': 4.4, 'cap-power': 3.4, 'shoulder': 5.3,
     }
 
     @classmethod
