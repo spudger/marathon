@@ -2,6 +2,7 @@
 
 import re
 import unittest
+import zipfile
 from pathlib import Path
 
 from export_assembly import assembly_rows, read_rows
@@ -32,6 +33,30 @@ class ShopBOM(unittest.TestCase):
             for ref in refs:
                 self.assertEqual(purchases.pop(ref), (f"{row['Manufacturer']} {row['MPN']}", row['LCSC']))
         self.assertFalse(purchases)
+
+    def test_shop_files_match_both_placement_sides(self):
+        files = HERE.parent / 'fabrication'
+        positions = read_rows(files / 'positions.csv')
+        shop = read_rows(HERE / 'board-assembly.csv')
+        self.assertEqual(assembly_rows(shop, positions), shop)
+        self.assertEqual(len(positions), 69)
+        with zipfile.ZipFile(files / 'marathon-gerbers.zip') as archive:
+            self.assertIsNone(archive.testzip())
+            self.assertCountEqual(archive.namelist(), [
+                'marathon-F_Cu.gtl', 'marathon-B_Cu.gbl', 'marathon-Edge_Cuts.gm1',
+                'marathon-F_Paste.gtp', 'marathon-B_Paste.gbp',
+                'marathon-F_Mask.gts', 'marathon-B_Mask.gbs',
+                'marathon-f_silkscreen.gto', 'marathon-b_silkscreen.gbo',
+                'marathon-PTH.drl', 'marathon-NPTH.drl',
+            ])
+            for side, count, layer in [('top', 6, 'F_Paste.gtp'), ('bottom', 63, 'B_Paste.gbp')]:
+                refs = [row['Ref'] for row in positions if row['Side'] == side]
+                self.assertEqual(len(refs), count)
+                paste = archive.read('marathon-' + layer).decode()
+                self.assertCountEqual(refs, set(re.findall(r'%TO[.]C,([^*]+)[*]%', paste)))
+            plated = archive.read('marathon-PTH.drl').decode()
+            self.assertEqual(plated.count('M15'), 7)  # J4 shield and SW2 terminals
+            self.assertEqual(plated.count('Y-91.5\nM15'), 3)
 
     def test_reject_inconsistent_exports(self):
         row = dict(Reference='R30', Quantity='1', Assembly='SMT', Value='30R',

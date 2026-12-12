@@ -1,4 +1,4 @@
-"""Build the Marathon case concept (planning/specs/027-CASE-CONCEPT.md).
+"""Build the Marathon case described in case/README.md.
 
     uv run --no-project --python 3.12 --with cadquery==2.5.2 python case/case.py
 
@@ -7,8 +7,7 @@ outline for the lens in case/lens.dxf. Positions come from pcb/marathon.kicad_pc
 
 Coordinates are the case's, as KiCad's STEP export of the board has them: x is the board's x, y is
 minus the board's y, and z rises from the board's back surface, so the board's front is z = 1.0.
-Helpers take board coordinates (y down) and convert. Figures marked provisional wait on real
-parts; spec 027's "Provisional figures" says what replaces each.
+Helpers take board coordinates (y down) and convert. See fabrication/README.md for checks against real parts.
 """
 
 import math
@@ -22,7 +21,7 @@ import board
 
 HERE = Path(__file__).resolve().parent
 
-# The stack, z in mm (spec 027, "Stack").
+# The stack, z in mm.
 BOARD_TOP = 1.0          # the board's front
 BACK = -12.5             # back face of the case: a 1.2 mm floor
 BACK_IN = -11.3          # inside of the back: spec 022's battery clearance
@@ -49,15 +48,15 @@ INSERT_R, INSERT_TOP = 1.6, 5.0     # M2 x 3 mm heat-set insert hole, from the b
 BORE_R, BORE_TOP = 1.0, RELIEF_TOP  # past the M2 x 12 mm screw's tip, at z 4.0
 SCREW_R, HEAD_R, HEAD_DEPTH = 1.2, 2.0, 4.5   # the head seats at z -8.0
 
-# Caps (spec 027, "Front").
+# Caps.
 CAP_TOP_FACE = FRONT + 1.5    # D-pad and ABXY, 1.5 mm proud
 CAP_TOP_PILL = FRONT + 1.0    # Start and Select, 1.0 mm proud
 # Flanges sit on the domes (DOME_TOP) and bear on the ceiling of a pocket in the plate.
 FLANGE_GROW, FLANGE_BOTTOM, FLANGE_TOP = 1.0, 4.5, RELIEF_TOP
 SWITCH_TOP = BOARD_TOP + 1.8   # Alps SKTHACE010, 1.8 mm tall (datasheet, via the footprint)
-STEM_GAP, STEM_R = 0.1, 1.0
+STEM_GAP, STEM_R = 0.3, 1.0
 PIVOT_TOP = BOARD_TOP + 0.6    # NBK screw head in the membrane's center opening
-NUB_GAP, NUB_R = 0.75, 1.75
+NUB_GAP, NUB_R = 0.85, 1.25
 
 # FunnyPlaying GBC D-pad. Envelope, web, rim, and dome heights from the esp-box-emu
 # GBC membrane model. Hole locations follow its board footprint, in board coordinates.
@@ -68,8 +67,8 @@ PAD_HOLE_R, POST_R = 1.285, 0.95
 
 # Speakers, provisional: 15 mm across, 4.0 mm thick, in rings on the front plate.
 SPEAKER_R, SPEAKER_T = 7.5, 4.0
-SPEAKERS = {'speaker-l': (48, 82), 'speaker-r': (150, 80)}
-RING_IN, RING_WALL, RING_BOTTOM = 7.7, 1.0, 2.5
+SPEAKERS = {'speaker-l': (48, 82), 'speaker-r': (150, 78)}
+RING_IN, RING_WALL, RING_BOTTOM = 7.9, 1.0, 2.5
 GRILLE_HOLE_R, GRILLE_PITCH, GRILLE_R = 0.6, 2.3, 5.5
 
 # The non-touch Z320IT010, in board axes from the contact midpoint in the panel's flat-fold drawing.
@@ -77,9 +76,8 @@ ACTIVE = (-57.39, 7.41, -23.64, 24.96)
 GLASS_OUTLINE = (-60.74, 16.66, -26.34, 27.66)
 WINDOW_GROW, POCKET_GROW, LENS_GAP = 0.5, 3.0, 0.3
 
-# Mute switch, provisional: a 2.0 x 1.5 mm actuator with 3 mm of travel.
-MUTE_SLOT = (2.0 + 3.0 + 0.6, 1.5 + 0.6)
-MUTE_BODY = (10.0, 4.4)                  # its body reaches z 4.8, above the plate's inside
+# The metal faceplate of the USAKRO switch sits just below the front surface.
+MUTE_OPENING = (20.5, 6.6)  # 0.5 mm per side
 
 # USB-C: J4's receptacle from KiCad's STEP export: 8.94 mm wide, z 1.0 to 4.26.
 USB_HALF_W, USB_TOP, USB_TAB_TOP = 4.47, 4.26, 0.7
@@ -87,10 +85,10 @@ USB_HALF_W, USB_TOP, USB_TAB_TOP = 4.47, 4.26, 0.7
 # edge's 1.0 mm fillet, which starts at z 5.5.
 USB_POCKET = (12.5, 5.5, 1.2)
 
-# Shoulder buttons: the plungers end at board y 21.02 (KiCad's STEP export).
+# Shoulder buttons: the plungers end at board y 21.4 (Alps SKSC drawing 2).
 SHOULDER_W, SHOULDER_FLANGE_W = 14.0, 18.0
-SHOULDER_Z, SHOULDER_FLANGE_Z = (1.3, 4.2), (1.1, 4.4)   # under the plate's inside
-SHOULDER_PROUD, SHOULDER_FLANGE_IN = 1.5, 20.9
+SHOULDER_Z, SHOULDER_FLANGE_Z = (1.45, 4.05), (1.35, 4.15)   # under the plate's inside
+SHOULDER_PROUD, SHOULDER_FLANGE_IN = 1.5, 21.1
 
 
 def srgb(r, g, b, a=1.0):
@@ -277,9 +275,13 @@ def front_shell(pcb, outline, holes):
     skirt = outline.slab(CLEAR + SKIRT_T, -SKIRT, 0).cut(outline.slab(CLEAR, -SKIRT - 1, 1))
     shell = shell.union(skirt)
 
-    window, pocket, _ = lcd(pcb)
+    window, pocket, glass = lcd(pcb)
     shell = shell.cut(rbox(*window, PLATE_IN - 1, FRONT + 1, 1.0))
     shell = shell.cut(rbox(*pocket, PLATE_IN - 1, LENS_BOTTOM + LENS, 2.0))
+
+    # Clear the asymmetric bezel as well as the lens, keeping the lens ledge.
+    x0, x1, y0, y1 = glass
+    shell = shell.cut(rbox(x0 - 0.5, x1 + 0.5, y0 - 0.5, y1 + 0.5, PLATE_IN - 1, 5.0, 0.5))
 
     for x, y in pcb.holes:
         shell = shell.union(cylinder(x, y, BOSS_R, BOARD_TOP, PLATE_IN + 0.1))
@@ -300,12 +302,9 @@ def front_shell(pcb, outline, holes):
         shell = shell.cut(grille(x, y))
 
     mx, my = pcb.at('SW2')
-    length, width = MUTE_SLOT
+    length, width = MUTE_OPENING
     shell = shell.cut(rbox(mx - length / 2, mx + length / 2, my - width / 2, my + width / 2,
                            PLATE_IN - 1, FRONT + 1, 0.5))
-    bx, by = MUTE_BODY
-    shell = shell.cut(rbox(mx - bx / 2 - CLEAR, mx + bx / 2 + CLEAR, my - by / 2 - CLEAR,
-                           my + by / 2 + CLEAR, PLATE_IN - 1, RELIEF_TOP))
 
     # USB-C: a notch open at the split, through the skirt, so the receptacle passes as the board
     # drops in; the back shell's tab fills it below the receptacle.

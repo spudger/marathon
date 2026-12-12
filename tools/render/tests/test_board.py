@@ -143,6 +143,89 @@ class DisplayAndControls(unittest.TestCase):
         self.assertIn('"30R 1% 0.5W"', footprint('R30'))
 
 
+class Fabrication(unittest.TestCase):
+    def test_usakro_switch_has_three_plated_slots(self):
+        sw = footprint('SW2')
+        self.assertEqual(sw.count('(drill oval 1.9 0.8)'), 3)
+        for pin, x in enumerate((-3, 0, 3), 1):
+            pad = block(sw, sw.index(f'(pad "{pin}" thru_hole'))
+            self.assertIn(f'(at {x} 0)', pad)
+            self.assertIn('(drill oval 1.9 0.8)', pad)
+
+    def test_drills_clear_stencil_and_membrane_contacts(self):
+        # Include hole edges, both board faces, and the four component drills in U4.
+        # All paste pads on this board are axis-aligned. A bounding rectangle also
+        # protects rounded corners. J4's four intentional pin-in-paste slots are separate.
+        holes, pads = [], []
+        self.assertEqual(footprint('U4').count('(drill 0.3)'), 4)
+        for m in re.finditer(r'\n\t\(via\s', BOARD):
+            via = block(BOARD, m.start() + 2)
+            x, y = map(float, re.search(r'\(at ([^)]+)\)', via)[1].split())
+            holes.append((x, y, float(re.search(r'\(drill ([^)]+)\)', via)[1]) / 2))
+        for m in re.finditer(r'\n\t\(footprint "', BOARD):
+            fp = block(BOARD, m.start() + 2)
+            ref = re.search(r'\(property "Reference" "([^"]+)"', fp)[1]
+            x, y, *rot = map(float, re.search(r'\n\t\t\(at ([^)]+)\)', fp)[1].split())
+            for p in re.finditer(r'\n\t\t\(pad ', fp):
+                pad = block(fp, p.start() + 3)
+                u, v, *angle = map(float, re.search(r'\(at ([^)]+)\)', pad)[1].split())
+                self.assertEqual(sum(rot) % 90, 0, ref)
+                for _ in range(int(sum(rot) % 360 / 90)):
+                    u, v = v, -u
+                if ref == 'U4' and '(drill 0.3)' in pad:
+                    holes.append((x + u, y + v, 0.15))
+                contact = 'Conductive_Pad' in fp
+                if not contact and '.Paste"' not in pad:
+                    continue
+                w, h = map(float, re.search(r'\(size ([^)]+)\)', pad)[1].split())
+                self.assertEqual(sum(angle) % 90, 0, ref)
+                if sum(angle) % 180:
+                    w, h = h, w
+                pads.append((ref, x + u, y + v, w / 2, h / 2))
+        self.assertGreater(len(holes), 300)
+        u4 = [(a, b) for ref, _, _, a, b in pads if ref == 'U4']
+        self.assertEqual(len(u4), 29)  # 24 leads plus five thermal windows
+        self.assertAlmostEqual(sum(4*a*b for a, b in u4 if min(a, b) > 0.2), 4.08)
+        self.assertEqual(len({ref for ref, *_ in pads}), 77)
+        hits = [(ref, x, y) for ref, cx, cy, a, b in pads for x, y, radius in holes
+                if max(abs(x - cx) - a, 0)**2 + max(abs(y - cy) - b, 0)**2 < radius**2]
+        self.assertEqual(hits, [])
+
+    def test_charge_stops_inside_the_sensor_limits(self):
+        # BQ25616 section 8.5, hot/cold variant. Even with 1% divider
+        # variation, stop before a 103AT reaches 0 or 45 degrees C.
+        def kohms(ref):
+            fp = footprint(ref)
+            self.assertIn('(property "Tolerance" "1%"', fp)
+            return float(re.search(r'\(property "Value" "([0-9.]+)k"', fp)[1])
+
+        top, bottom = kohms('R34'), kohms('R35')
+        for error_top in (0.99, 1.01):
+            for error_bottom in (0.99, 1.01):
+                def fraction(sensor):
+                    lower = 1 / (1 / sensor + 1 / (bottom * error_bottom))
+                    return lower / (lower + top * error_top)
+
+                self.assertGreater(fraction(26), 0.742)  # cold, with sensor margin
+                self.assertLess(fraction(5.2), 0.4425)   # hot, with sensor margin
+                self.assertLess(fraction(10), 0.71)
+                self.assertGreater(fraction(10), 0.4655)
+
+    def test_boost_has_no_track_under_it(self):
+        # TI TPS61023 section 10.1. Keep the opposite face free for the ground plane.
+        x, y = map(float, re.search(r'\n\t\t\(at (\S+) (\S+) ', footprint('U5')).groups())
+        for m in re.finditer(r'\n\t\(segment\s', BOARD):
+            s = block(BOARD, m.start() + 2)
+            if '(layer "F.Cu")' not in s:
+                continue
+            ax, ay, bx, by, w = map(float, re.search(
+                r'\(start (\S+) ([^)]+)\)\s*\(end (\S+) ([^)]+)\)\s*\(width ([^)]+)\)', s).groups())
+            dx, dy = bx - ax, by - ay
+            t = max(0, min(1, ((x - ax) * dx + (y - ay) * dy) / (dx*dx + dy*dy)))
+            distance = ((x - ax - t*dx)**2 + (y - ay - t*dy)**2)**0.5
+            self.assertGreaterEqual(distance - w / 2, 1.25, s)
+
+
 class BatteryStandIn(unittest.TestCase):
     def setUp(self):
         self.fp = footprint('BT1')

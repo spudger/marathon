@@ -13,7 +13,7 @@ A handheld retro gaming console built around a Raspberry Pi Zero 2 W, designed f
 - 🔨 **Phase 1, Component identification & research:** mostly complete.
 - ✅ **Phase 2, Breadboard prototype:** complete. All subsystems (power, display, audio, buttons) verified end-to-end on 2026-04-03 / 2026-04-04.
 - 🔨 **Phase 3, Schematic capture (KiCad):** mostly complete. ERC is clean; a readability pass on the sheet remains.
-- 🔨 **Phase 4, PCB layout (KiCad):** in progress. Placement and routing are done, and DRC reports 0 errors. Provisional footprints still need checking against the real parts, and there are no fabrication files yet. Not ready for fabrication.
+- 🔨 **Phase 4, PCB layout (KiCad):** in progress. Placement and routing are done, and DRC reports 0 errors. The [quote files and pre-order checks](fabrication/) need review against the real parts and the shop's tolerances before ordering.
 - 🔨 **Phase 5, Case design:** outsourced nylon shells and loose buttons modeled in CadQuery, with STLs and renders in [`case/`](case/). Not printed yet, and several part sizes are provisional.
 
 See the [Phases](#phases) table below for the full roadmap.
@@ -25,11 +25,11 @@ Marathon integrates its power management (BQ25616 charger, TPS61023 boost, LTC29
 Design highlights:
 
 - **Bare-chip build.** Every IC is soldered directly to the PCB, not mounted on breakout modules.
-- **Safe charging and clean shutdown.** A BQ25616 charges the cell at 0.9 A, only between 0 °C and 45 °C, and runs the device from USB while it charges. A TPS61023 boosts the cell to 5 V. The power key turns the device on with a 1 s hold and shuts Linux down cleanly with a short press; a MAX17048 gauge reports the battery level so the Pi can shut down before the cell runs out.
+- **Power management.** The BQ25616 targets 0.9 A charging with temperature limits that depend on the pack sensor. A TPS61023 boosts the cell to 5 V. The power key and MAX17048 gauge need Pi software and bench tests for clean shutdown.
 - **Long-life battery.** Target about 4000 mAh, from a 105060-class cell about 10 mm thick. The board reserves a 67 x 59 mm area on the back, for a cell up to 57 x 65 mm with its protection board (`planning/specs/022-BATTERY-SPACE.md`).
 - **Direct I²S audio chain.** Pi → PCM5102A DAC → PAM8403 amplifier → two speakers. A hardware SPDT mute switch holds the amp in shutdown for instant silence, and fixed attenuation keeps full-scale audio under the speakers' 1 W rating at the amp's nominal gain. Fine volume control is handled in RetroPie.
 - **Direct GPIO input.** Silicone membrane pads for the D-pad and ABXY, tactile switches for Start, Select, and shoulder buttons. No I²C expander.
-- **USB-C with spec-compliant CC resistors.** Works with any USB-C cable, not just A-to-C.
+- **USB-C power.** Use a 5 V wall supply advertising at least 1.5 A. The board cannot detect the source current rating.
 - **Landscape handheld form factor.** A 160 x 75 mm board with the screen in the middle, the D-pad on the left, and the face buttons on the right.
 
 <p>
@@ -111,6 +111,7 @@ marathon/
 ├── README.md                             this file
 ├── LICENSE                               CERN-OHL-P v2
 ├── bom/                                  bill of materials, sourcing, decision log
+├── fabrication/                          quote files and pre-order checks
 ├── documentation/
 │   ├── PROJECT_PLAN.md                   design overview, architecture, phase roadmap
 │   ├── PIN_MAPPING.md                    complete 40-pin GPIO map across all subsystems

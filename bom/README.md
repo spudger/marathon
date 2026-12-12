@@ -1,6 +1,6 @@
 # Marathon bill of materials
 
-Quantities are for one handheld. Order a populated two-sided PCB, loose printed parts, and the items in the home assembly list. The shop fits the 69 surface-mount parts in the next three tables, six on the front and 63 on the back. Download the [factory BOM](board-assembly.csv). The [PCB export instructions](../pcb/README.md#rebuild-the-shop-bom) produce the matching two-sided placement file for the release package.
+Quantities are for one handheld. Order a populated two-sided PCB, loose printed parts, and the items in the home assembly list. The shop fits the 69 surface-mount parts in the next three tables, six on the front and 63 on the back. Download the [factory BOM](board-assembly.csv). Use the matching [placement file](../fabrication/positions.csv) and [pre-order checklist](../fabrication/).
 
 ## Board assembly
 
@@ -55,16 +55,17 @@ The 0603 parts are 1%, 0.1 W. R30 needs at least 0.5 W for the LCD backlight. Th
 | R1, R2 | 2 | 5.1 kΩ, 0603 | Yageo RC0603FR-075K1L | [C105580](https://jlcpcb.com/partdetail/C105580) |
 | R10, R11, R14, R15 | 4 | 470 Ω, 0603 | Yageo RC0603FR-07470RL | [C114669](https://jlcpcb.com/partdetail/C114669) |
 | R12, R13 | 2 | 8.2 kΩ, 0603 | Yageo RC0603FR-078K2L | [C114637](https://jlcpcb.com/partdetail/C114637) |
-| R20, R37, R42 | 3 | 100 kΩ, 0603 | Yageo RC0603FR-07100KL | [C14675](https://jlcpcb.com/partdetail/C14675) |
+| R20, R35, R37, R42 | 4 | 100 kΩ, 0603 | Yageo RC0603FR-07100KL | [C14675](https://jlcpcb.com/partdetail/C14675) |
 | R30 | 1 | 30 Ω, 1%, 0.66 W, 1206 | Panasonic ERJ-P08F30R0V | [DigiKey](https://www.digikey.com/en/products/detail/panasonic-industry/ERJ-P08F30R0V/9812881) |
 | R32 | 1 | 750 Ω, 0603 | Yageo RC0603FR-07750RL | [C114635](https://jlcpcb.com/partdetail/C114635) |
 | R33 | 1 | 340 Ω, 0603 | Yageo RC0603FR-07340RL | [DigiKey](https://www.digikey.com/en/products/detail/yageo/RC0603FR-07340RL/730117) |
-| R34 | 1 | 5.23 kΩ, 0603 | Yageo RC0603FR-075K23L | [C185317](https://jlcpcb.com/partdetail/C185317) |
-| R35 | 1 | 30.9 kΩ, 0603 | Yageo RC0603FR-0730K9L | [C137744](https://jlcpcb.com/partdetail/C137744) |
+| R34 | 1 | 6.49 kΩ, 0603 | Yageo RC0603FR-076K49L | Quote by part number |
 | R36 | 1 | 750 kΩ, 0603 | Yageo RC0603FR-07750KL | [C137684](https://jlcpcb.com/partdetail/C137684) |
 | R38 | 1 | 1 MΩ, 0603 | Yageo RC0603FR-071ML | [C105578](https://jlcpcb.com/partdetail/C105578) |
 | R39, R40 | 2 | 10 kΩ, 0603 | Yageo RC0603FR-0710KL | [C98220](https://jlcpcb.com/partdetail/C98220) |
 | R41 | 1 | 100 Ω, 0603 | Yageo RC0603FR-07100RL | [C105588](https://jlcpcb.com/partdetail/C105588) |
+
+R34 and R35 set the charging temperature limits for the BQ25616RTWR. Use the [sensor and bench checks](../fabrication/) before connecting a cell. The BQ25616J uses different limits.
 
 ## Parts for home assembly
 
@@ -78,9 +79,9 @@ Leave J1, J2, J5, J6, and SW2 unpopulated at the shop. SW10 to SW13 are exposed 
 | Pi header | 1 Samtec TSW-120-07-T-D | Straight, tin-plated, 2 × 20, 2.54 mm pitch. Place the insulator against the back of the main board, short posts through that board, and long pins through the Pi. Trim the front ends to 0.3 mm and cover with polyimide tape. Check the fit before soldering. [Header and dimensions](https://www.digikey.com/en/products/detail/samtec-inc/TSW-120-07-T-D/1101557) |
 | Pi standoffs | 4 Harwin R25-1000502 | M2.5 female-female, nickel-plated brass, 5 mm high and 5 mm across flats. Fit one between the boards at each Pi mounting hole. [Harwin](https://www.harwin.com/products/R25-1000502) |
 | Pi mounting screws | 8 NBK SEC-M2.5-3-TBZ | M2.5 × 3 mm with a 5 mm diameter, 0.6 mm high head. Fit one from each end of each standoff. One front head sits below the D-pad pivot. NBK lists a 50-piece pack at $29.62. [NBK](https://www.nbk1560.com/en-US/products/specialscrew/nedzicom/lowsmallheadscrew/SEC-TBZ/SEC-M2.5-TBZ/) |
-| SW2 | 1 SS12F15-G5 through-hole SPDT slide switch | The board expects 3 mm pin pitch and 15 mm between mounting holes. The case assumes a 2 × 1.5 mm actuator with 3 mm travel. Compare the existing switch or an exact supplier drawing with both before buying a replacement. [USAKRO catalog candidate](https://www.lcsc.com/product-detail/C698213.html) |
-| J5, J6 | 2 prewired speakers, 8 Ω, 1 W, 15 mm diameter | Solder each speaker's pair of leads to its board pads. The case assumes 4 mm depth. Confirm the speaker part number and dimensions before the print order. |
-| Battery | 1 protected single-cell LiPo pouch pack, 3.7 V nominal and 4.2 V fully charged with a mating three-wire PH plug | Provisional Bihuade 105063, 4,000 mAh, with the **JST PH 2.0 mm 3 Pin NTC** option. Confirm at least 1 A charging, 2 A continuous discharge, protection trip above 3 A, and a pack no larger than 57 × 65 mm including the protection board. The case allows 11.3 mm for the installed stack, including tape and clearance. Verify wire order at B1 (1 BAT+, 2 NTC, 3 GND), 10 kΩ B3435 temperature sensor, and plug clearance. A 103AT-2 is the specified external sensor if needed. The 3,500 mAh 105060 fallback needs the same checks and gives less runtime. [105063](https://bihuade.com/products/37v-105063-4000mah) · [Battery fit and acceptance checks](../planning/specs/022-BATTERY-SPACE.md) |
+| SW2 | 1 USAKRO SS-12F15-G5 through-hole SPDT slide switch | Fit by hand. Match the 19.5 × 5.6 mm plate and three 1.5 × 0.4 mm tabs on 3 mm centers. The plate sits in the front opening. [C698213](https://www.lcsc.com/product-detail/C698213.html) · [Drawing](https://datasheet.lcsc.com/datasheet/pdf/dd919b7d3d12710c1a47e143771d2151.pdf) |
+| J5, J6 | 2 prewired speakers, 8 Ω, 1 W, 15 mm diameter | Solder each speaker's pair of leads to its board pads. Limit installed depth to 4 mm including tape, terminals, and leads. Check the wire exit and grille alignment before ordering. |
+| Battery | 1 protected single-cell LiPo pouch pack, 3.7 V nominal and 4.2 V fully charged with a mating three-wire PH plug | Provisional Bihuade 105063, 4,000 mAh, with the **JST PH 2.0 mm 3 Pin NTC** option. Confirm at least 1 A charging, 2 A continuous discharge, protection trip above 3 A, and a pack no larger than 57 × 65 mm including the protection board. The case allows 11.3 mm for the installed stack, including tape and clearance. Verify wire order at B1 (1 BAT+, 2 NTC, 3 GND), 10 kΩ B3435 temperature sensor, and plug clearance. Confirm the 103AT-2 resistance curve and thermal contact with the cell. The 3,500 mAh 105060 fallback needs the same checks and gives less runtime. [105063](https://bihuade.com/products/37v-105063-4000mah) · [Battery fit and acceptance checks](../planning/specs/022-BATTERY-SPACE.md) |
 | Case and buttons | 12 loose prints from 7 STL files | Order 1 front shell, 1 back shell, 1 D-pad, 4 ABXY caps, 2 Start/Select caps, 1 power cap, and 2 shoulders. Quote the print process, wall thickness, and shell and button clearance with the shop before ordering. [Print files and assembly](../case/) |
 | Case hardware | 4 M2 × 12 mm DIN 912 socket-head screws and 4 CNC Kitchen M2 × 3 mm heat-set inserts | The inserts measure 3.6 mm across the knurls and take a 3.2 mm bore. Agree on the installation method for the shop's print material. CNC Kitchen sells 100 inserts per pack. [Inserts](https://cnckitchen.store/products/heat-set-insert-m2-x-3-100-pieces) · [Bore drawing](https://cnckitchen.com/s/CNCKitchen_Heat-Set-Insert-Dimensions-and-Design-Guidelines.pdf#page=2) |
 | Display lens | 1 laser-cut, 0.5 mm clear acrylic or polycarbonate | Cut 71.2 × 55.0 mm with 1.7 mm corner radii. Use the cutter drawing from the same revision as the front shell. [Lens cutting file](../case/lens.dxf) |

@@ -67,12 +67,12 @@ def sktha():
 def sksc():
     """Alps SKSCLDE010 side-push switch, 3.5 x 3.55 x 1.25 mm (Alps datasheet, via the footprint).
 
-    The plunger points to model -y, footprint +y, where the footprint's silkscreen marks it.
+    Alps drawing 2 measures the 2.10 mm tip reach from the terminal centerline.
     """
     parts = [
-        (box(-1.75, 1.75, -1.775, 1.775, 0, 0.5), BLACK),
-        (box(-1.75, 1.75, -1.775, 1.775, 0.5, 1.25), SILVER),
-        (box(-0.7, 0.7, -2.475, -1.775, 0.25, 0.95), BLACK),
+        (box(-1.75, 1.75, -1.45, 1.45, 0, 0.5), BLACK),
+        (box(-1.75, 1.75, -1.45, 1.45, 0.5, 1.25), SILVER),
+        (box(-0.8, 0.8, -2.1, -1.45, 0.25, 0.95), BLACK),
     ]
     for sx in (-1, 1):
         for y in (-0.65, 0.65):
@@ -82,18 +82,17 @@ def sksc():
 
 
 def ss12f15():
-    """SS12F15-G5 slide switch on its 19.5 x 5.6 mm mounting plate (footprint outline).
-
-    Body and actuator sizes are estimates; G5 is the 5 mm actuator.
-    """
-    plate = box(-9.75, 9.75, -2.8, 2.8, 0, 0.3)
+    """USAKRO SS-12F15-G5, C698213. The mounting plate faces the user."""
+    plate = box(-9.75, 9.75, -2.8, 2.8, 4.6, 5)
     for x in (-7.5, 7.5):
-        plate = plate.cut(cq.Workplane().circle(1.1).extrude(1).translate((x, 0, -0.5)))
+        plate = plate.cut(cq.Workplane().circle(1).extrude(1).translate((x, 0, 4.5)))
     parts = [
         (plate, SILVER),
-        (box(-5, 5, -2.2, 2.2, 0.3, 3.8), BLACK),
-        (box(-1, 1, -0.75, 0.75, 3.8, 8.8), BLACK),
+        (box(-5.25, 5.25, -2.3, 2.3, 0, 4.6), BLACK),
+        (box(-1.5, 1.5, -1.5, 1.5, 5, 10), BLACK),
     ]
+    for x in (-3, 0, 3):
+        parts.append((box(x - 0.75, x + 0.75, -0.2, 0.2, -2.9, 0), SILVER))
     return assembly('SS12F15_G5_StandIn', parts)
 
 

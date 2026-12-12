@@ -18,7 +18,7 @@ This is a multi-phase hardware project spanning: component identification, schem
 | **Display** | ILI9341 3.2" SPI LCD | 18-pin FPC ribbon soldered direct to PCB |
 | **Audio DAC** | PCM5102A (bare IC) | I2S input from Pi, line-level output to amplifier |
 | **Audio Amp** | PAM8403 (bare IC) | Class-D stereo, drives two speakers |
-| **Power** | BQ25616 + TPS61023 + LTC2954 + MAX17048 (bare ICs) | 0.9 A charging with a 0 to 45 °C cutoff and power path, 5 V boost, power key with clean shutdown, battery level over I2C |
+| **Power** | BQ25616 + TPS61023 + LTC2954 + MAX17048 (bare ICs) | 0.9 A charging with a sensor cutoff and power path, 5 V boost, power key with clean shutdown, battery level over I2C |
 | **Battery** | 3.7V LiPo, about 4000 mAh target | 105060-class cell, about 10 mm thick, in a 67 x 59 mm space on the back of the PCB, 3-pin JST-PH connector with NTC |
 | **Audio Out** | 2x speakers + mute switch | SPDT switch holds the amp in shutdown. Bluetooth available for private listening |
 | **Buttons** | Silicone membranes + SMD switches | Direct GPIO, no expander IC. Membrane pads press on bare ENIG contacts on the PCB |
@@ -37,7 +37,7 @@ All ICs (power section, PCM5102A, PAM8403) are placed directly on a custom PCB a
 
 ### 2. Power Management
 The final board replaced the prototype's IP5306 (spec `planning/specs/011-POWER-DESIGN.md`):
-- BQ25616 charger: 0.9 A from USB-C, charging only between 0 °C and 45 °C, power path for play while charging
+- BQ25616 charger: 0.9 A from USB-C, temperature cutoff subject to [pack checks](../fabrication/), power path for play while charging
 - TPS61023 boost: 5.06 V for the Pi, amp and backlight, switched off completely when the device is off
 - LTC2954 power key controller: hold to turn on, short press for a clean Linux shutdown, long hold to force off
 - MAX17048 fuel gauge: battery percentage for an on-screen level and a clean low-battery shutdown
@@ -57,7 +57,7 @@ The breadboard uses a 14-pin breakout. The final panel is the non-touch Z320IT01
 - Audio chain: Pi (I2S) -> PCM5102A (DAC) -> PAM8403 (amp) -> Speakers
 
 ### 6. USB-C
-Proper 5.1k CC pulldown resistors for spec compliance. Works with all USB-C cables, not just A-to-C.
+The 5.1 kΩ resistors on both CC pins identify a sink. The board cannot read the source current rating. Use a 5 V wall supply advertising at least 1.5 A.
 
 ---
 
@@ -159,7 +159,8 @@ Remaining:
 - [x] Fix the defects from the 2026-10-31 design review -- switch footprints, mute circuit, audio level, inductor rating, battery clearance, power and audio layout
 - [x] Build the power design (spec 011) -- charger, boost, power key controller, fuel gauge, backlight switch, 3-pin battery connector (2026-11-02)
 - [ ] Check the first board against the purchased LCD and switches. Their footprints follow the published drawings.
-- [ ] Generate Gerber, drill, and placement files for the selected shop and check them against the factory BOM
+- [x] Export [quote files](../fabrication/) and check placements against the factory BOM
+- [ ] Confirm parts, rotations, via treatment, and process tolerances with the selected shop
 
 ### Phase 5: Case Design
 **Goal**: Design a case for the Marathon PCB

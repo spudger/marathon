@@ -14,7 +14,7 @@ KiCad 10 project for the Marathon main board. Open `marathon.kicad_pro`. The sch
 - U2 (PCM5102A) and U3 (PAM8403) use their library footprints flipped to the back, so their pin order matches the parts (fixed 2026-11-06). Their capacitors moved with them, and each bypass capacitor sits at the pin the schematic names.
 - J2 has 18 hand-solder pads, 0.45 × 5.10 mm on 0.8 mm pitch. Their length covers up to 2 mm less flex reach than the flat-fold drawing. Check overlap and access for the iron with the actual panel in the window. The membrane contacts are spaced 16 mm between opposite buttons. The five Alps switches use published land patterns. Their footprint names retain `PROVISIONAL` until the first physical fit check.
 - `marathon.kicad_dru` allows 0.12 mm clearance inside the U5 (SOT-563) and U6 (TSOT-23-8) courtyards, whose stock land patterns put pads 0.15 mm apart.
-- The BQ25616 uses a project copy of KiCad's RTW footprint with four 0.3 mm vias in the exposed pad, the board's minimum drill.
+- The BQ25616 uses a project copy of KiCad's RTW footprint with four 0.3 mm vias in the exposed pad. Five stencil openings avoid the drills and cover 56% of the pad. Confirm via treatment with the assembler.
 - The stackup sets a black solder mask and an ENIG finish on the 1.0 mm board.
 - `Marathon.3dshapes/` holds stand-in 3D models for the project footprints, and BT1 is a board-only stand-in for the battery. `tools/render/` builds them and the renders.
 
@@ -41,9 +41,9 @@ kicad-cli sch erc pcb/marathon.kicad_sch
 kicad-cli pcb drc --refill-zones --schematic-parity pcb/marathon.kicad_pcb
 ```
 
-## Planned
+## Quote files
 
-- A release package with Gerbers, drill files, and placements for the selected shop.
+Use the [Gerbers, drills, placements, and checklist](../fabrication/) from this revision.
 
 ## Rebuild the shop BOM
 

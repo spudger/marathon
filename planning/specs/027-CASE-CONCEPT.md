@@ -6,7 +6,7 @@
 - **Draft:** planning/drafts/README-HERO-RENDER.md
 - **Plans:** spudger/marathon#28, spudger/marathon#31
 
-The [current case](../../case/README.md) uses the selected display, Game Boy Color membranes, and outsourced nylon prints. Its production dimensions supersede this first concept.
+**Historical design.** The dimensions and travel checks below describe the first concept. For the print quote, use the [current dimensions](../../case/README.md#fit-dimensions) and [fit checklist](../../fabrication/). The slide switch, speaker positions, and button gaps have changed.
 
 ## Problem
 
